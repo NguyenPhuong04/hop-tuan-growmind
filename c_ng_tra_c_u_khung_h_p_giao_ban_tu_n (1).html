@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Khung Chi Tiết Họp Giao Ban Tuần — GrowMind</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        /* Highlight cho Onboarding Spotlight Tour */
+        .tour-highlight {
+            position: relative !important;
+            z-index: 60 !important;
+            border-radius: 14px !important;
+            box-shadow: 0 0 0 4px #E69519, 0 0 0 8px rgba(230, 149, 25, 0.25), 0 12px 32px rgba(0,0,0,0.28) !important;
+            background-color: #FFFFFF;
+            transition: box-shadow 0.25s ease;
+        }
+        /* Mũi tên cho Tooltip */
+        .tour-arrow {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            background: #FFFFFF;
+            border: 2px solid #E69519;
+            transform: rotate(45deg);
+            z-index: -1;
+        }
+        .tour-arrow-top {
+            top: -8px;
+            border-right: none;
+            border-bottom: none;
+        }
+        .tour-arrow-bottom {
+            bottom: -8px;
+            border-left: none;
+            border-top: none;
+        }
+        [contenteditable="true"]:focus {
+            outline: 2px solid #236B38;
+            background-color: #F0F7F2;
+            border-radius: 4px;
+        }
+        /* Con trỏ chuột mô phỏng Video Hướng Dẫn (Animated Mouse Demo) */
+        #demo-cursor {
+            position: fixed;
+            z-index: 95;
+            pointer-events: none;
+            transition: left 0.85s cubic-bezier(0.22, 1, 0.36, 1), top 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+            filter: drop-shadow(0 4px 10px rgba(0,0,0,0.3));
+        }
+        @keyframes demoClickRipple {
+            0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0.95; }
+            100% { transform: translate(-50%, -50%) scale(2.4); opacity: 0; }
+        }
+        .demo-ripple {
+            position: fixed;
+            z-index: 94;
+            width: 34px;
+            height: 34px;
+            border-radius: 9999px;
+            border: 3px solid #E69519;
+            background: rgba(230, 149, 25, 0.2);
+            pointer-events: none;
+            animation: demoClickRipple 0.75s ease-out forwards;
+        }
+        .demo-target-pulse {
+            box-shadow: 0 0 0 3px #236B38, 0 0 0 7px rgba(35, 107, 56, 0.22) !important;
+            border-radius: 10px !important;
+            transition: box-shadow 0.25s ease;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Logo GrowMind SVG -->
+            <div class="flex items-center gap-3">
+                <svg class="h-8 sm:h-9 w-auto" viewBox="0 0 360 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="GrowMind Logo">
+                    <path d="M24 14C24 6 31 1 38 1C38 8 33 15 24 14Z" fill="#236B38"/>
+                    <path d="M23 14C15 15 10 8 10 1C17 1 24 6 23 14Z" fill="#236B38"/>
+                    <path d="M23.5 18C10 24 4 37 14 55C18 62 23.5 68 23.5 68C23.5 68 29 62 33 55C43 37 37 24 23.5 18Z" fill="#236B38"/>
+                    <path d="M23.5 31C23.5 31 16 34 15 41C21 41 24 36 23.5 31Z" fill="white"/>
+                    <path d="M23.5 31C23.5 31 31 34 32 41C26 41 23 36 23.5 31Z" fill="white"/>
+                    <path d="M23.5 45C23.5 45 18 47 17 52C21.5 52 24 48 23.5 45Z" fill="white"/>
+                    <path d="M23.5 45C23.5 45 29 47 30 52C25.5 52 23 48 23.5 45Z" fill="white"/>
+                    <text x="52" y="52" font-family="Inter, sans-serif" font-weight="800" font-size="44" fill="#236B38" letter-spacing="-1">Grow</text>
+                    <text x="172" y="52" font-family="Inter, sans-serif" font-weight="800" font-size="44" fill="#E69519" letter-spacing="-1">Mind</text>
+                </svg>
+                <div class="hidden sm:block pl-3 border-l border-slate-200">
+                    <h1 class="text-sm font-bold text-slate-900 leading-tight">Khung Họp Giao Ban Tuần</h1>
+                    <p class="text-[11px] text-slate-500">Thời lượng: 60 – 90 phút</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="window.startFullAppDemo()" class="px-3.5 py-2 rounded-xl bg-[#E69519] hover:bg-[#d18514] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer">
+                    <span>▶</span> Video hướng dẫn
+                </button>
+                <button type="button" onclick="window.toggleQuickChecklist()" class="px-3.5 py-2 rounded-xl bg-[#F0F7F2] hover:bg-[#E1EFE5] text-[#236B38] border border-[#C6E0CE] text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer">
+                    <span>☑</span> Checklist họp nhanh <span id="header-checklist-badge" class="px-1.5 py-0.5 rounded-full bg-[#236B38] text-white text-[10px]">0/9</span>
+                </button>
+                <button type="button" onclick="window.startSpotlightTour()" class="px-3.5 py-2 rounded-xl bg-[#FFF8EB] hover:bg-[#FCEECF] text-[#E69519] border border-[#F6DCA8] text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer">
+                    <span>🧭</span> Hướng dẫn sử dụng (Tour)
+                </button>
+            </div>
+        </div>
+
+        <!-- Thanh điều hướng 5 chặng -->
+        <nav id="tour-nav-bar" class="max-w-5xl mx-auto px-4 sm:px-6 pb-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <button type="button" id="tab-btn-1" onclick="window.switchTab(1)" class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer bg-[#236B38] text-white">1. Tổng quan &amp; Vai trò</button>
+            <button type="button" id="tab-btn-2" onclick="window.switchTab(2)" class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer bg-slate-100 text-slate-600 hover:bg-slate-200">2. Chuẩn bị trước họp</button>
+            <button type="button" id="tab-btn-3" onclick="window.switchTab(3)" class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer bg-slate-100 text-slate-600 hover:bg-slate-200">3. Trong cuộc họp (5 bước)</button>
+            <button type="button" id="tab-btn-4" onclick="window.switchTab(4)" class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer bg-slate-100 text-slate-600 hover:bg-slate-200">4. Sau họp &amp; Mẫu Sheet</button>
+            <button type="button" id="tab-btn-5" onclick="window.switchTab(5)" class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer bg-slate-100 text-slate-600 hover:bg-slate-200">5. Tự đánh giá 3 Level</button>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+        <!-- TAB 1: Tổng quan & Vai trò -->
+        <section id="tab-panel-1" class="tab-panel space-y-5">
+            <div id="inline-guide-1"></div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="text-lg font-bold text-slate-900">1. Mục đích, Thời lượng &amp; 3 Đầu ra bắt buộc</h2>
+                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-[#FFF8EB] text-[#E69519] border border-[#F6DCA8]">60 – 90 phút</span>
+                </div>
+                <div class="grid md:grid-cols-3 gap-4 text-sm">
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                        <div class="text-xs font-bold uppercase tracking-wider text-[#236B38]">Mục đích cốt lõi</div>
+                        <p class="text-slate-700 leading-relaxed">Họp điều hành giải quyết công việc, <strong>không phải buổi đọc báo cáo</strong>.</p>
+                        <p class="text-xs text-slate-500">Mạch điều phối: Nhìn việc chung → Đi từng đầu việc → Gỡ tắc nghẽn → Chốt việc tuần tới.</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                        <div class="text-xs font-bold uppercase tracking-wider text-[#E69519]">Thời lượng</div>
+                        <p class="text-slate-700 leading-relaxed"><strong>60 – 90 phút</strong>. Bắt đầu &amp; kết thúc đúng giờ; vào thẳng bảng theo dõi tuần, không nhắc lại mục tiêu họp.</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-[#F0F7F2] border border-[#C6E0CE] space-y-2">
+                        <div class="text-xs font-bold uppercase tracking-wider text-[#236B38]">3 Đầu ra bắt buộc</div>
+                        <ol class="list-decimal list-inside text-slate-700 space-y-1 text-xs leading-relaxed">
+                            <li>Phương án xử lý các vướng mắc &amp; điểm tắc nghẽn ưu tiên.</li>
+                            <li>Danh sách việc tuần tới ghi thẳng vào cột tuần mới (<strong>Ai – Làm gì – Hạn</strong>).</li>
+                            <li>Lịch xử lý riêng cho các vấn đề cần bàn sâu ngoài cuộc họp tuần.</li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 text-xs text-slate-700">
+                    <strong>Ví dụ thực tế:</strong> Thay vì bộ phận Vận hành đọc lại "Tuần qua đã xử lý 120 yêu cầu", họ chỉ báo cáo: <em>"Tỷ lệ chậm giao tăng 8% ở khâu bàn giao Kế toán – cần chốt quy trình xác nhận mẫu ngay hôm nay."</em>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+                <h2 class="text-lg font-bold text-slate-900">2. Thành phần tham gia &amp; Trách nhiệm</h2>
+                <div class="space-y-3">
+                    <div class="p-4 rounded-xl border border-slate-200 hover:border-[#236B38]/40 transition-colors">
+                        <h3 class="font-bold text-[#236B38] text-sm mb-1.5">Người chủ trì (Quản lý điều hành)</h3>
+                        <ul class="list-disc list-inside text-xs sm:text-sm text-slate-700 space-y-1 leading-relaxed">
+                            <li><strong>Giữ nhịp &amp; trọng tâm:</strong> Điều tiết thời lượng linh hoạt (rút ngắn phần chưa ưu tiên nếu cần bàn sâu điểm tắc nghẽn).</li>
+                            <li><strong>Chốt quyết định &amp; nguồn lực:</strong> Ngắt tranh luận đúng – sai bằng số liệu thực tế; kiểm tra tải công việc trước khi giao việc mới.</li>
+                            <li><strong>Điều phối ghi chép &amp; giữ giờ:</strong> Chia sẻ màn hình chung và nhắc mọi người tự ghi kết luận phần mình.</li>
+                        </ul>
+                    </div>
+                    <div class="p-4 rounded-xl border border-slate-200 hover:border-[#236B38]/40 transition-colors">
+                        <h3 class="font-bold text-[#236B38] text-sm mb-1.5">Các quản lý, phụ trách bộ phận (Người báo cáo &amp; thực thi)</h3>
+                        <ul class="list-disc list-inside text-xs sm:text-sm text-slate-700 space-y-1 leading-relaxed">
+                            <li><strong>Chuẩn bị đúng hạn:</strong> Điền các điểm chính yếu cần thảo luận vào sheet "Họp tuần" trước hạn quy định (VD: trước 12h trưa thứ Hai).</li>
+                            <li><strong>Báo cáo trọng tâm:</strong> Không đọc lại những gì đã cập nhật; chỉ nêu điểm lệch kế hoạch, vướng mắc hoặc nội dung cần phối hợp.</li>
+                            <li><strong>Tự ghi biên bản &amp; follow up:</strong> Tự ghi kết luận, đầu việc tuần tới của bản thân ngay trên file chung và theo dõi thực hiện sau họp.</li>
+                        </ul>
+                    </div>
+                    <div class="p-4 rounded-xl border border-slate-200 hover:border-[#236B38]/40 transition-colors">
+                        <h3 class="font-bold text-[#E69519] text-sm mb-1.5">Người có thẩm quyền quyết định (Nếu khác chủ trì)</h3>
+                        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed"><strong>Chốt ngay tại chỗ:</strong> Tham dự đủ để quyết phương án và điều phối nguồn lực trong phạm vi họp tuần, tránh treo việc sang kỳ sau.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: Chuẩn bị trước họp -->
+        <section id="tab-panel-2" class="tab-panel hidden space-y-5">
+            <div id="inline-guide-2"></div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 id="step3-heading" class="text-lg font-bold text-slate-900">3. Checklist 4 bước chuẩn bị trước buổi họp</h2>
+                    <span class="text-xs text-slate-500">Tích chọn để theo dõi hoàn thành</span>
+                </div>
+                <div class="space-y-3">
+                    <label class="flex items-start gap-3 p-4 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                        <input type="checkbox" class="mt-1 w-4 h-4 accent-[#236B38]">
+                        <div class="space-y-1 text-sm">
+                            <div class="font-bold text-slate-900">1. Cập nhật thông tin vào sheet "Họp tuần" <span class="text-xs font-medium text-[#236B38] bg-[#F0F7F2] px-2 py-0.5 rounded-full ml-1">Quản lý / Phụ trách bộ phận</span></div>
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Mô tả các điểm chính yếu cần thảo luận vào cột tuần hiện tại. Ghi rõ người viết &amp; đánh dấu nổi bật (<strong>bôi đỏ/in đậm</strong>) các điểm tắc nghẽn hoặc số liệu lệch kế hoạch; gắn link tài liệu nguồn ngay dưới tên đầu việc.</p>
+                            <p class="text-xs text-slate-500 italic">Ví dụ: "[Minh - Vận hành] Đã hoàn thành 90% quy trình mới. Vướng: Khâu bàn giao Kế toán chậm 2 ngày do thiếu biểu mẫu xác nhận. (Link: File đối soát tuần 12)"</p>
+                        </div>
+                    </label>
+                    <label class="flex items-start gap-3 p-4 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                        <input type="checkbox" class="mt-1 w-4 h-4 accent-[#236B38]">
+                        <div class="space-y-1 text-sm">
+                            <div class="font-bold text-slate-900">2. Hoàn thành đúng hạn <span class="text-xs font-medium text-[#E69519] bg-[#FFF8EB] px-2 py-0.5 rounded-full ml-1">Trước 12h T2 / 2–4h</span></div>
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Gửi trước 12h trưa thứ Hai (hoặc trước giờ họp tối thiểu 2–4 tiếng tùy lịch họp) để cả nhóm có thời gian đọc trước.</p>
+                        </div>
+                    </label>
+                    <label class="flex items-start gap-3 p-4 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                        <input type="checkbox" class="mt-1 w-4 h-4 accent-[#236B38]">
+                        <div class="space-y-1 text-sm">
+                            <div class="font-bold text-slate-900">3. Đọc trước &amp; Sàng lọc nội dung <span class="text-xs font-medium text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full ml-1">Cả nhóm</span></div>
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Đọc trước phần cập nhật của nhau trên file; những việc đã rõ hoặc đã hoàn thành thì không đọc lại trong họp, chỉ tập trung vào vấn đề vướng mắc, lệch kế hoạch hoặc cần phối hợp.</p>
+                        </div>
+                    </label>
+                    <label class="flex items-start gap-3 p-4 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                        <input type="checkbox" class="mt-1 w-4 h-4 accent-[#236B38]">
+                        <div class="space-y-1 text-sm">
+                            <div class="font-bold text-slate-900">4. Chốt thứ tự ưu tiên &amp; Mở sẵn màn hình chung <span class="text-xs font-medium text-[#236B38] bg-[#F0F7F2] px-2 py-0.5 rounded-full ml-1">Chủ trì</span></div>
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Rà nhanh các điểm bôi đỏ/in đậm để dự kiến thời lượng; mở sẵn file Google Sheets "Họp tuần" và Đồng hồ đếm ngược lên màn hình chung.</p>
+                        </div>
+                    </label>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: Trong cuộc họp (5 bước) -->
+        <section id="tab-panel-3" class="tab-panel hidden space-y-5">
+            <div id="inline-guide-3"></div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900">4. Trình tự điều phối 5 bước trên file "Họp tuần"</h2>
+                    <p class="text-xs text-slate-500 mt-1">Bấm chọn từng bước để xem cách điều phối thực tế và đầu ra cần chốt.</p>
+                </div>
+
+                <!-- 5 Step Buttons -->
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                    <button type="button" id="step-btn-1" onclick="window.selectStep(1)" class="px-3 py-2.5 rounded-xl border border-[#236B38] bg-[#236B38] text-white text-xs font-bold text-left transition-all cursor-pointer">
+                        <div>Bước 1</div>
+                        <div class="text-[10px] font-normal opacity-90">6–10p • Tổng quan</div>
+                    </button>
+                    <button type="button" id="step-btn-2" onclick="window.selectStep(2)" class="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold text-left transition-all cursor-pointer hover:border-[#236B38]">
+                        <div>Bước 2</div>
+                        <div class="text-[10px] font-normal opacity-75">25–35p • Đầu việc</div>
+                    </button>
+                    <button type="button" id="step-btn-3" onclick="window.selectStep(3)" class="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold text-left transition-all cursor-pointer hover:border-[#236B38]">
+                        <div>Bước 3</div>
+                        <div class="text-[10px] font-normal opacity-75">15–20p • Gỡ nghẽn</div>
+                    </button>
+                    <button type="button" id="step-btn-4" onclick="window.selectStep(4)" class="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold text-left transition-all cursor-pointer hover:border-[#236B38]">
+                        <div>Bước 4</div>
+                        <div class="text-[10px] font-normal opacity-75">10–15p • Tuần tới</div>
+                    </button>
+                    <button type="button" id="step-btn-5" onclick="window.selectStep(5)" class="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold text-left transition-all cursor-pointer hover:border-[#236B38]">
+                        <div>Bước 5</div>
+                        <div class="text-[10px] font-normal opacity-75">5–10p • Chốt sổ</div>
+                    </button>
+                </div>
+
+                <!-- Dynamic Step Detail -->
+                <div id="step-detail-content" class="p-4 sm:p-5 rounded-xl border border-slate-200 bg-slate-50/70"></div>
+
+                <!-- So sánh Cách A vs Cách B -->
+                <div class="pt-2 space-y-3">
+                    <h3 class="text-sm font-bold text-slate-900">4.2. Hai cách xử lý điểm tắc nghẽn</h3>
+                    <div class="grid md:grid-cols-2 gap-4 text-xs sm:text-sm">
+                        <div class="p-4 rounded-xl border border-[#C6E0CE] bg-[#F0F7F2]/50 space-y-2">
+                            <div class="font-bold text-[#236B38]">Cách A: Thảo luận sâu cuối buổi họp</div>
+                            <p class="text-slate-700"><strong>Khi chọn:</strong> Ảnh hưởng nhiều bộ phận, ít điểm tắc nghẽn, quỹ giờ còn đủ.</p>
+                            <p class="text-slate-600"><strong>Nguyên tắc:</strong> Giới hạn thời gian (VD: tối đa 10p/vấn đề); hết giờ chưa chốt thì chuyển sang Cách B.</p>
+                        </div>
+                        <div class="p-4 rounded-xl border border-[#F6DCA8] bg-[#FFF8EB]/60 space-y-2">
+                            <div class="font-bold text-[#E69519]">Cách B: Chuyển thành buổi họp riêng</div>
+                            <p class="text-slate-700"><strong>Khi chọn:</strong> Chỉ liên quan 1–2 người/bộ phận, quá nhiều điểm tắc nghẽn hoặc thiếu số liệu thực tế.</p>
+                            <p class="text-slate-600"><strong>Nguyên tắc:</strong> Việc gấp vẫn có phương án tạm; phải họp riêng trước kỳ họp tuần sau &amp; cập nhật kết quả lên file.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: Sau họp & Mẫu Sheet -->
+        <section id="tab-panel-4" class="tab-panel hidden space-y-5">
+            <div id="inline-guide-4"></div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+                <h2 class="text-lg font-bold text-slate-900">5. Sau cuộc họp (Theo dõi thực thi)</h2>
+                <div class="grid sm:grid-cols-3 gap-3 text-xs sm:text-sm">
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                        <div class="font-bold text-[#236B38]">1. Tự theo dõi thực hiện</div>
+                        <p class="text-slate-600">Biên bản &amp; đầu việc đã nằm sẵn trên file; quản lý tự theo dõi tiến độ của đơn vị mình.</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                        <div class="font-bold text-[#E69519]">2. Họp riêng gỡ tắc nghẽn</div>
+                        <p class="text-slate-600">Nếu chọn Cách B, họp với người liên quan trước kỳ sau và cập nhật kết quả vào ô tuần.</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                        <div class="font-bold text-slate-800">3. Kiểm tra giữa tuần</div>
+                        <p class="text-slate-600">Nhắc nhanh việc có hạn giữa tuần để gỡ sớm nếu phát sinh vướng, tránh sát giờ họp mới báo trễ.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">6. Khung mẫu Google Sheets "Họp tuần" (Tự chỉnh sửa)</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Bấm trực tiếp vào từng ô để sửa theo nhu cầu của đội nhóm bạn.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="window.addCustomRow()" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">+ Thêm dòng</button>
+                        <button type="button" onclick="window.saveMeetingDesign()" class="px-3 py-1.5 rounded-lg bg-[#236B38] text-white text-xs font-semibold hover:bg-[#1B542C] cursor-pointer">Lưu thiết kế</button>
+                        <button type="button" onclick="window.copyMeetingTable()" class="px-3 py-1.5 rounded-lg bg-[#FFF8EB] text-[#E69519] border border-[#F6DCA8] text-xs font-semibold hover:bg-[#FCEECF] cursor-pointer">Sao chép bảng</button>
+                    </div>
+                </div>
+
+                <div id="sheet-toast" class="hidden px-3 py-2 rounded-lg bg-[#F0F7F2] border border-[#C6E0CE] text-xs font-semibold text-[#236B38]"></div>
+
+                <div class="overflow-x-auto rounded-xl border border-slate-200">
+                    <table id="sheet-template-table" class="w-full text-left text-xs sm:text-sm border-collapse min-w-[640px]">
+                        <thead>
+                            <tr class="bg-[#236B38] text-white">
+                                <th class="p-3 border-r border-white/20 w-1/5">Đầu việc / Mảng</th>
+                                <th class="p-3 border-r border-white/20 w-1/5">Mục tiêu hướng đến</th>
+                                <th class="p-3 border-r border-white/20 w-[30%]">Tuần mới (Chèn bên trái)</th>
+                                <th class="p-3 w-[30%]">Tuần trước (Đối chiếu)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sheet-tbody" class="divide-y divide-slate-200 bg-white">
+                            <tr>
+                                <td contenteditable="true" class="p-3 border-r border-slate-200 font-semibold text-slate-900 bg-slate-50/60">Dự án A / Vận hành</td>
+                                <td contenteditable="true" class="p-3 border-r border-slate-200 text-slate-700">Hoàn thành quy trình bàn giao chuẩn</td>
+                                <td contenteditable="true" class="p-3 border-r border-slate-200 text-slate-700"><strong>➔ [Minh]</strong> Chốt biểu mẫu xác nhận với Kế toán trước T4.</td>
+                                <td contenteditable="true" class="p-3 text-red-600 font-semibold">Vướng: Chậm 2 ngày do thiếu biểu mẫu xác nhận.</td>
+                            </tr>
+                            <tr>
+                                <td contenteditable="true" class="p-3 border-r border-slate-200 font-semibold text-slate-900 bg-slate-50/60">Dự án B / Kinh doanh</td>
+                                <td contenteditable="true" class="p-3 border-r border-slate-200 text-slate-700">Đạt 100% chỉ tiêu doanh thu tuần</td>
+                                <td contenteditable="true" class="p-3 border-r border-slate-200 text-slate-700"><strong>➔ [Lan]</strong> Rà lại danh sách khách hàng tiềm năng trước T5.</td>
+                                <td contenteditable="true" class="p-3 text-slate-700">Đạt 92% kế hoạch, thiếu 8% ở nhóm khách cũ.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-xs text-slate-500"><strong>Quy ước nhanh:</strong> Chữ đen = cập nhật thông thường • <span class="text-red-600 font-semibold">Chữ đỏ/in đậm</span> = điểm tắc nghẽn cần thảo luận • <strong>➔</strong> = đầu việc mới chốt.</p>
+            </div>
+        </section>
+
+        <!-- TAB 5: Tự đánh giá 3 Level -->
+        <section id="tab-panel-5" class="tab-panel hidden space-y-5">
+            <div id="inline-guide-5"></div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">Tự đánh giá năng lực họp (3 Level • 8 yếu tố)</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Chọn Level hiện tại cho từng yếu tố và ghi nhận thực tế doanh nghiệp để cải thiện mỗi tuần.</p>
+                    </div>
+                    <div id="level-summary-badge" class="px-3.5 py-2 rounded-xl bg-[#F0F7F2] border border-[#C6E0CE] text-xs font-bold text-[#236B38]">
+                        Chưa chấm điểm
+                    </div>
+                </div>
+
+                <!-- Filter Level Buttons -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="lvl-filter-all" onclick="window.setLevelFilter('all')" class="lvl-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#236B38] text-white cursor-pointer">Tất cả</button>
+                    <button type="button" id="lvl-filter-1" onclick="window.setLevelFilter('1')" class="lvl-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">Level 1: Tự phát</button>
+                    <button type="button" id="lvl-filter-2" onclick="window.setLevelFilter('2')" class="lvl-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">Level 2: Theo khung</button>
+                    <button type="button" id="lvl-filter-3" onclick="window.setLevelFilter('3')" class="lvl-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">Level 3: Làm chủ</button>
+                </div>
+
+                <div id="rubric-container" class="space-y-3"></div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="window.resetLevelAssessment()" class="px-3.5 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">Đặt lại tuần mới</button>
+                    <button type="button" onclick="window.saveLevelAssessment()" class="px-4 py-2 rounded-lg bg-[#236B38] text-white text-xs font-semibold hover:bg-[#1B542C] cursor-pointer">Lưu đánh giá tuần này</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-10">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+            <span><strong>GrowMind</strong> • Tài liệu đào tạo &amp; điều hành Họp giao ban tuần</span>
+            <span>Học → Làm → Tự đánh giá → Cải thiện mỗi tuần</span>
+        </div>
+    </footer>
+
+    <!-- Spotlight Tour Overlay & Tooltip (Product Tour + Interactive Walkthrough) -->
+    <div id="tour-backdrop" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-[1px] transition-opacity"></div>
+    <div id="tour-tooltip" class="hidden fixed z-[70] w-[90vw] max-w-[300px] bg-white rounded-xl shadow-2xl border-2 border-[#E69519] p-3.5 space-y-2 transition-all duration-200">
+        <div id="tour-arrow" class="tour-arrow tour-arrow-top" style="left: 50%; margin-left: -7px;"></div>
+        <div class="flex items-center justify-between gap-2">
+            <span id="tour-step-badge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#FFF8EB] text-[#E69519] border border-[#F6DCA8]">Bước 1 / 6</span>
+            <button type="button" onclick="window.endSpotlightTour(true)" class="text-[11px] font-semibold text-slate-400 hover:text-slate-700 cursor-pointer">Bỏ qua</button>
+        </div>
+        <h4 id="tour-title" class="text-sm font-bold text-slate-900 leading-snug"></h4>
+        <p id="tour-desc" class="text-xs text-slate-600 leading-relaxed"></p>
+        <div id="tour-interactive-hint" class="hidden px-2.5 py-1.5 rounded-lg bg-[#F0F7F2] border border-[#C6E0CE] text-[11px] font-semibold text-[#236B38]">
+            👆 Bấm vào nút "Bước 2" ở phía trên để tiếp tục
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+            <button type="button" id="tour-prev-btn" onclick="window.prevTourStep()" class="px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">← Quay lại</button>
+            <div id="tour-dots" class="flex items-center gap-1"></div>
+            <button type="button" id="tour-next-btn" onclick="window.nextTourStep()" class="px-3 py-1 rounded-lg bg-[#236B38] text-white text-[11px] font-semibold hover:bg-[#1B542C] cursor-pointer">Tiếp theo →</button>
+        </div>
+    </div>
+
+    <!-- Onboarding Checklist nổi ở góc màn hình -->
+    <!-- Đã chuyển thành bảng trượt Checklist họp nhanh (Quick Meeting Checklist Drawer) -->
+    <div id="quick-checklist-backdrop" onclick="window.toggleQuickChecklist()" class="hidden fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-[1px] transition-opacity"></div>
+    <aside id="quick-checklist-drawer" class="fixed top-0 right-0 z-[55] h-full w-full max-w-sm bg-white shadow-2xl border-l border-slate-200 flex flex-col transform translate-x-full transition-transform duration-250 ease-out">
+        <div class="px-5 py-4 bg-[#236B38] text-white flex items-center justify-between gap-2">
+            <div>
+                <h3 class="text-sm font-bold leading-tight">Checklist Họp Giao Ban Tuần</h3>
+                <p id="onb-checklist-progress" class="text-[11px] text-white/85 mt-0.5">Hoàn thành 0 / 9</p>
+            </div>
+            <button type="button" onclick="window.toggleQuickChecklist()" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-sm font-bold cursor-pointer" aria-label="Đóng">✕</button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-4 space-y-5 text-xs">
+            <!-- Trước họp -->
+            <div class="space-y-2">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-[#236B38] flex items-center justify-between">
+                    <span>1. Trước cuộc họp</span>
+                    <span class="px-2 py-0.5 rounded-full bg-[#F0F7F2]">3 việc</span>
+                </div>
+                <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                    <input id="chk-m-1" type="checkbox" onchange="window.syncChecklistProgress()" class="mt-0.5 w-4 h-4 accent-[#236B38]">
+                    <span class="text-slate-700 leading-snug">Các quản lý đã điền cập nhật vào file <strong>"Họp tuần"</strong> đúng hạn (trước 12h T2).</span>
+                </label>
+                <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                    <input id="chk-m-2" type="checkbox" onchange="window.syncChecklistProgress()" class="mt-0.5 w-4 h-4 accent-[#236B38]">
+                    <span class="text-slate-700 leading-snug">Đã <strong class="text-red-600">bôi đỏ / in đậm</strong> điểm tắc nghẽn &amp; gắn link tài liệu nguồn.</span>
+                </label>
+                <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                    <input id="chk-m-3" type="checkbox" onchange="window.syncChecklistProgress()" class="mt-0.5 w-4 h-4 accent-[#236B38]">
+                    <span class="text-slate-700 leading-snug">Đã mở sẵn file chung &amp; đồng hồ đếm ngược trên màn hình.</span>
+                </label>
+            </div>
+
+            <!-- Trong họp -->
+            <div class="space-y-2">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-[#E69519] flex items-center justify-between">
+                    <span>2. Trong cuộc họp</span>
+                    <span class="px-2 py-0.5 rounded-full bg-[#FFF8EB]">4 việc</span>
+                </div>
+                <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                    <input id="chk-m-4" type="checkbox" onchange="window.syncChecklistProgress()" class="mt-0.5 w-4 h-4 accent-[#236B38]">
+                    <span class="text-slate-700 leading-snug">Bắt đầu đúng giờ, bỏ qua phần đã xong (chữ đen), không đọc báo cáo.</span>
+                </label>
+                <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                    <input id="chk-m-5" type="checkbox" onchange="window.syncChecklistProgress()" class="mt-0.5 w-4 h-4 accent-[#236B38]">
+                    <span class="text-slate-700 leading-snug">Tách rõ dữ kiện khỏi nhận định khi gỡ điểm tắc nghẽn (Cách A / B).</span>
+                </label>
+                <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                    <input id="chk-m-6" type="checkbox" onchange="window.syncChecklistProgress()" class="mt-0.5 w-4 h-4 accent-[#236B38]">
+                    <span class="text-slate-700 leading-snug">Đã ghi việc tuần tới vào cột tuần mới (<strong>Ai – Làm gì – Hạn</strong>).</span>
+                </label>
+                <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                    <input id="chk-m-7" type="checkbox" onchange="window.syncChecklistProgress()" class="mt-0.5 w-4 h-4 accent-[#236B38]">
+                    <span class="text-slate-700 leading-snug">Đã rà tải công việc thực tế &amp; xác nhận đồng thuận trước khi kết thúc.</span>
+                </label>
+            </div>
+
+            <!-- Sau họp -->
+            <div class="space-y-2">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-700 flex items-center justify-between">
+                    <span>3. Sau cuộc họp</span>
+                    <span class="px-2 py-0.5 rounded-full bg-slate-100">2 việc</span>
+                </div>
+                <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                    <input id="chk-m-8" type="checkbox" onchange="window.syncChecklistProgress()" class="mt-0.5 w-4 h-4 accent-[#236B38]">
+                    <span class="text-slate-700 leading-snug">Đã chốt lịch họp riêng cho các điểm tắc nghẽn chọn Cách B.</span>
+                </label>
+                <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                    <input id="chk-m-9" type="checkbox" onchange="window.syncChecklistProgress()" class="mt-0.5 w-4 h-4 accent-[#236B38]">
+                    <span class="text-slate-700 leading-snug">Đã kiểm tra giữa tuần các đầu việc gấp để tránh sát giờ mới báo trễ.</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="p-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+            <button type="button" onclick="window.resetMeetingChecklist()" class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Đặt lại tuần mới</button>
+            <button type="button" onclick="window.toggleQuickChecklist()" class="px-4 py-2 rounded-lg bg-[#236B38] text-white text-xs font-semibold hover:bg-[#1B542C] cursor-pointer">Đóng lại</button>
+        </div>
+    </aside>
+
+    <!-- Con trỏ chuột giả lập & Thanh điều khiển Video Demo từng phần -->
+    <div id="demo-cursor" class="hidden" style="left: 50%; top: 50%;">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5 3L23 13.5L14.5 15.8L11.2 24L5 3Z" fill="#236B38" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+        </svg>
+        <div id="demo-cursor-caption" class="ml-6 -mt-1 max-w-[260px] px-3 py-2 rounded-xl bg-slate-900/95 text-white text-xs font-medium leading-snug shadow-xl border border-white/15"></div>
+    </div>
+
+    <div id="demo-player-bar" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[96] w-[92vw] max-w-md bg-slate-900/95 text-white rounded-2xl px-4 py-3 shadow-2xl border border-white/15 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#E69519] animate-pulse shrink-0"></span>
+            <div class="min-w-0">
+                <div id="demo-bar-title" class="text-xs font-bold truncate">Đang phát demo hướng dẫn...</div>
+                <div id="demo-bar-step" class="text-[10px] text-white/70">Bước 1 / 3</div>
+            </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="window.nextDemoFrame()" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-semibold cursor-pointer">Tiếp →</button>
+            <button type="button" onclick="window.stopCursorDemo()" class="px-2.5 py-1 rounded-lg bg-red-500/80 hover:bg-red-500 text-[11px] font-semibold cursor-pointer">Dừng</button>
+        </div>
+    </div>
+
+    <!-- Nút & Khung Chat Trợ lý AI Guide (GrowMind) -->
+    <button type="button" id="ai-guide-fab" onclick="window.toggleAiGuide()" class="fixed bottom-5 left-5 z-[80] px-4 py-2.5 rounded-full bg-[#236B38] hover:bg-[#1B542C] text-white text-xs font-bold shadow-lg border border-white/20 flex items-center gap-2 cursor-pointer transition-all">
+        <span>✨</span> Trợ lý hướng dẫn
+    </button>
+
+    <aside id="ai-guide-panel" class="hidden fixed bottom-20 left-5 z-[85] w-[92vw] max-w-[360px] h-[460px] max-h-[75vh] bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+        <div class="px-4 py-3 bg-[#236B38] text-white flex items-center justify-between gap-2">
+            <div>
+                <div class="text-xs font-bold leading-tight">Trợ lý Hội họp hiệu quả • GrowMind</div>
+                <div class="text-[10px] text-white/80">Hướng dẫn thao tác thực tế • Không lưu tên cá nhân</div>
+            </div>
+            <button type="button" onclick="window.toggleAiGuide()" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-xs font-bold cursor-pointer" aria-label="Đóng">✕</button>
+        </div>
+
+        <div id="ai-guide-messages" class="flex-1 overflow-y-auto p-3.5 space-y-2.5 bg-slate-50 text-xs">
+            <div class="p-3 rounded-xl bg-white border border-slate-200 text-slate-700 leading-relaxed shadow-sm">
+                Chào bạn! Tôi là trợ lý hướng dẫn sử dụng web <strong>Hội họp hiệu quả (GrowMind)</strong>. Chọn nhanh chủ đề bên dưới hoặc gõ câu hỏi về thao tác trước, trong, sau họp.
+            </div>
+        </div>
+
+        <!-- Gợi ý nhanh theo đúng AI GUIDE SCRIPT -->
+        <div class="px-3 py-2 bg-white border-t border-slate-100 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <button type="button" onclick="window.askAiGuideQuick('truoc')" class="shrink-0 px-2.5 py-1 rounded-full bg-[#F0F7F2] text-[#236B38] border border-[#C6E0CE] text-[11px] font-semibold cursor-pointer hover:bg-[#E1EFE5]">Trước họp</button>
+            <button type="button" onclick="window.askAiGuideQuick('trong')" class="shrink-0 px-2.5 py-1 rounded-full bg-[#F0F7F2] text-[#236B38] border border-[#C6E0CE] text-[11px] font-semibold cursor-pointer hover:bg-[#E1EFE5]">Trong họp</button>
+            <button type="button" onclick="window.askAiGuideQuick('sau')" class="shrink-0 px-2.5 py-1 rounded-full bg-[#F0F7F2] text-[#236B38] border border-[#C6E0CE] text-[11px] font-semibold cursor-pointer hover:bg-[#E1EFE5]">Sau họp</button>
+            <button type="button" onclick="window.askAiGuideQuick('form')" class="shrink-0 px-2.5 py-1 rounded-full bg-[#FFF8EB] text-[#E69519] border border-[#F6DCA8] text-[11px] font-semibold cursor-pointer hover:bg-[#FCEECF]">Form 3 Khối</button>
+            <button type="button" onclick="window.askAiGuideQuick('level')" class="shrink-0 px-2.5 py-1 rounded-full bg-[#FFF8EB] text-[#E69519] border border-[#F6DCA8] text-[11px] font-semibold cursor-pointer hover:bg-[#FCEECF]">Chọn 3 Level</button>
+        </div>
+
+        <form onsubmit="window.handleAiGuideSubmit(event)" class="p-2.5 bg-white border-t border-slate-200 flex items-center gap-2">
+            <input id="ai-guide-input" type="text" placeholder="Hỏi cách thao tác (vd: chọn N/A thế nào?)..." class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-[#236B38]">
+            <button type="submit" class="px-3.5 py-2 rounded-xl bg-[#236B38] hover:bg-[#1B542C] text-white text-xs font-bold cursor-pointer">Gửi</button>
+        </form>
+    </aside>
+
+    <script>
+    (function () {
+        // 1. Chuyển Tab
+        window.switchTab = function (tabNum) {
+            for (var i = 1; i <= 5; i++) {
+                var panel = document.getElementById('tab-panel-' + i);
+                var btn = document.getElementById('tab-btn-' + i);
+                if (panel) panel.classList.toggle('hidden', i !== tabNum);
+                if (btn) {
+                    if (i === tabNum) {
+                        btn.classList.add('bg-[#236B38]', 'text-white');
+                        btn.classList.remove('bg-slate-100', 'text-slate-600');
+                    } else {
+                        btn.classList.remove('bg-[#236B38]', 'text-white');
+                        btn.classList.add('bg-slate-100', 'text-slate-600');
+                    }
+                }
+            }
+        };
+
+        // 2. Dữ liệu 5 bước điều phối cuộc họp
+        var meetingStepsData = {
+            1: {
+                title: 'Bước 1: Nhìn phần việc chung & Tổng quan kinh doanh',
+                duration: '6 – 10 phút',
+                facilitation: 'Vào thẳng file "Họp tuần": Bắt đầu đúng giờ, không nhắc lại mục tiêu cuộc họp. Rà Phần việc chung – ưu tiên & chỉ số tổng: Không đọc lại báo cáo; chỉ lướt các điểm bất thường hoặc chỉ số lệch kế hoạch để nắm bức tranh chung.',
+                output: 'Cả nhóm nắm rõ tình hình chung & các điểm ưu tiên tuần này.'
+            },
+            2: {
+                title: 'Bước 2: Đi từng đầu việc / đơn vị cụ thể',
+                duration: '25 – 35 phút',
+                facilitation: 'Đi hết 1 lượt từng tab/đầu việc theo: (1) Nhìn tiến độ & chỉ số (bỏ qua phần đã làm xong, chỉ nêu điểm lệch + nguyên nhân + đề xuất); (2) Nhìn luồng vướng mắc & việc tuần trước ("Vướng ở đâu? Cần đơn vị nào phối hợp gỡ?"); (3) Gỡ nhanh việc đơn giản; điểm tắc nghẽn ghi lại để xử lý ở Bước 3.',
+                output: 'Mỗi đầu việc rõ trạng thái; vướng nhỏ đã gỡ; điểm tắc nghẽn đã gom lại.'
+            },
+            3: {
+                title: 'Bước 3: Gỡ các điểm tắc nghẽn',
+                duration: '15 – 20 phút',
+                facilitation: 'Chọn Cách A (thảo luận sâu cuối buổi) hoặc Cách B (chuyển thành buổi họp riêng). Tách Dữ kiện khỏi Nhận định: Chốt số liệu thực tế trước khi bàn nguyên nhân; ngắt tranh luận đúng – sai bằng cách kéo về mục tiêu chung. Ghi chép trực tiếp tại chỗ ngay vào ô tuần hiện tại.',
+                output: 'Cách A: Chốt phương án. Cách B: Chốt lịch họp riêng + người tham gia.'
+            },
+            4: {
+                title: 'Bước 4: Chốt kế hoạch tuần tới',
+                duration: '10 – 15 phút',
+                facilitation: 'Điền thẳng vào cột tuần mới: Mỗi thành viên tự ghi đầu việc ưu tiên tuần tới của mình theo công thức Ai – Làm gì – Khi nào xong. Chủ trì rà tải công việc & nguồn lực hiện tại trước khi chốt hạn; điều chỉnh việc cũ nếu quá tải.',
+                output: 'Cột tuần mới ghi đủ đầu việc ưu tiên tuần tới (Ai – Làm gì – Hạn), đã được rà tải công việc & chốt hạn thực tế.'
+            },
+            5: {
+                title: 'Bước 5: Tổng kết & Chốt sổ',
+                duration: '5 – 10 phút',
+                facilitation: 'Lướt lại một lượt các đầu việc vừa ghi ở cột tuần mới trên màn hình chung. Xác nhận đồng thuận giữa các đơn vị phối hợp và kết thúc đúng giờ.',
+                output: '100% đầu việc rõ ràng, đồng thuận trước khi rời phòng.'
+            }
+        };
+
+        window.selectStep = function (stepNum) {
+            var data = meetingStepsData[stepNum] || meetingStepsData[1];
+            for (var i = 1; i <= 5; i++) {
+                var btn = document.getElementById('step-btn-' + i);
+                if (btn) {
+                    if (i === stepNum) {
+                        btn.classList.add('bg-[#236B38]', 'text-white', 'border-[#236B38]');
+                        btn.classList.remove('bg-white', 'text-slate-700', 'border-slate-200');
+                    } else {
+                        btn.classList.remove('bg-[#236B38]', 'text-white', 'border-[#236B38]');
+                        btn.classList.add('bg-white', 'text-slate-700', 'border-slate-200');
+                    }
+                }
+            }
+            var detailEl = document.getElementById('step-detail-content');
+            if (detailEl && data) {
+                detailEl.innerHTML =
+                    '<div class="space-y-3">' +
+                        '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                            '<h4 class="text-base font-bold text-[#236B38]">' + data.title + '</h4>' +
+                            '<span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#FFF8EB] text-[#E69519] border border-[#F6DCA8]">' + data.duration + '</span>' +
+                        '</div>' +
+                        '<p class="text-sm text-slate-700 leading-relaxed"><strong>Cách điều phối thực tế:</strong> ' + data.facilitation + '</p>' +
+                        '<div class="p-3 rounded-lg bg-[#F0F7F2] border border-[#C6E0CE] text-sm text-slate-800">' +
+                            '<strong>Đầu ra cần chốt:</strong> ' + data.output +
+                        '</div>' +
+                    '</div>';
+            }
+            if (typeof window.markChecklistDone === 'function') window.markChecklistDone('chk-task-step');
+            if (typeof window.notifyTourAction === 'function') window.notifyTourAction('step-click');
+        };
+
+        // 3. Mẫu Google Sheets tương tác
+        function showSheetToast(msg) {
+            var toast = document.getElementById('sheet-toast');
+            if (!toast) return;
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(function () { toast.classList.add('hidden'); }, 2500);
+        }
+
+        window.addCustomRow = function () {
+            var tbody = document.getElementById('sheet-tbody');
+            if (!tbody) return;
+            var tr = document.createElement('tr');
+            tr.innerHTML =
+                '<td contenteditable="true" class="p-3 border-r border-slate-200 font-semibold text-slate-900 bg-slate-50/60">Mảng việc mới</td>' +
+                '<td contenteditable="true" class="p-3 border-r border-slate-200 text-slate-700"></td>' +
+                '<td contenteditable="true" class="p-3 border-r border-slate-200 text-slate-700"></td>' +
+                '<td contenteditable="true" class="p-3 text-slate-700"></td>';
+            tbody.appendChild(tr);
+            if (typeof window.markChecklistDone === 'function') window.markChecklistDone('chk-task-sheet');
+        };
+
+        window.saveMeetingDesign = function () {
+            var tbody = document.getElementById('sheet-tbody');
+            if (!tbody) return;
+            try {
+                localStorage.setItem('gm_sheet_design', tbody.innerHTML);
+                showSheetToast('✓ Đã lưu thiết kế bảng mẫu trên trình duyệt!');
+            } catch (e) {}
+            if (typeof window.markChecklistDone === 'function') window.markChecklistDone('chk-task-sheet');
+        };
+
+        window.copyMeetingTable = function () {
+            var table = document.getElementById('sheet-template-table');
+            if (!table) return;
+            try {
+                var range = document.createRange();
+                range.selectNode(table);
+                var sel = window.getSelection();
+                sel.removeAllRanges();
+                sel.addRange(range);
+                document.execCommand('copy');
+                sel.removeAllRanges();
+                showSheetToast('✓ Đã sao chép bảng! Bạn có thể dán thẳng vào Google Sheets.');
+            } catch (e) {
+                showSheetToast('Không thể sao chép tự động, vui lòng bôi đen và nhấn Ctrl+C.');
+            }
+        };
+
+        function loadMeetingDesign() {
+            try {
+                var saved = localStorage.getItem('gm_sheet_design');
+                var tbody = document.getElementById('sheet-tbody');
+                if (saved && tbody) tbody.innerHTML = saved;
+            } catch (e) {}
+        }
+
+        // 4. Tự đánh giá 3 Level (8 yếu tố)
+        var rubricCriteria = [
+            { id: 'c1', name: '1. Mục đích cuộc họp', hint: 'Mọi người có hiểu rõ họp để xử lý việc gì hay chỉ họp theo thói quen?', l1: 'Không rõ mục đích, biến thành buổi đọc báo cáo.', l2: 'Có nêu mục đích nhưng thỉnh thoảng vẫn lan man.', l3: '100% tập trung giải quyết công việc & tháo gỡ vướng mắc.' },
+            { id: 'c2', name: '2. Chương trình họp (Agenda)', hint: 'Có bám đúng thứ tự 5 bước và giới hạn thời gian không?', l1: 'Tùy hứng, ai nghĩ gì nói nấy.', l2: 'Có khung 5 bước nhưng hay lố giờ một vài phần.', l3: 'Đi đúng nhịp 5 bước, bắt đầu & kết thúc đúng giờ.' },
+            { id: 'c3', name: '3. Chuẩn bị tài liệu trước họp', hint: 'Các quản lý có điền thông tin trước hạn 12h T2 không?', l1: 'Tới giờ họp mới mở file hoặc chưa điền.', l2: 'Đa số điền đủ nhưng sát giờ hoặc thiếu link nguồn.', l3: '100% điền đúng hạn, đánh dấu rõ điểm tắc nghẽn.' },
+            { id: 'c4', name: '4. Tổ chức thông tin', hint: 'Thông tin có dễ đọc, tách bạch dữ kiện và nhận định không?', l1: 'Dài dòng, lẫn lộn việc xong và việc vướng.', l2: 'Đã dùng quy ước chữ đen/đỏ nhưng còn ghi chung chung.', l3: 'Súc tích, tách rõ số liệu thực tế và đề xuất.' },
+            { id: 'c5', name: '5. Công cụ hỗ trợ', hint: 'Có mở sẵn Google Sheets chung và đồng hồ đếm giờ không?', l1: 'Không dùng màn hình chung, mỗi người một file.', l2: 'Có chia sẻ màn hình nhưng ít cập nhật trực tiếp.', l3: 'Cả nhóm cùng nhìn và tự ghi ngay trên 1 màn hình chung.' },
+            { id: 'c6', name: '6. Tuân thủ khung họp', hint: 'Có bỏ qua việc đã xong để đi thẳng vào điểm lệch không?', l1: 'Vẫn đọc lại toàn bộ báo cáo đã cập nhật.', l2: 'Chủ trì phải nhắc mới chịu bỏ qua phần chữ đen.', l3: 'Tự giác bỏ qua việc xong, chỉ bàn việc lệch/vướng.' },
+            { id: 'c7', name: '7. Nhịp độ cuộc họp', hint: 'Có biết điểm dừng khi tranh luận kéo dài không?', l1: 'Kéo dài lê thê, sa đà vào chuyện nhỏ.', l2: 'Có kiểm soát giờ nhưng vẫn đôi lúc bị cuốn theo.', l3: 'Nhịp nhanh gọn, hết giờ là chuyển Cách B.' },
+            { id: 'c8', name: '8. Xử lý vướng mắc & Chốt việc', hint: 'Cuối buổi có chốt rõ Ai – Làm gì – Hạn không?', l1: 'Kết thúc treo việc, không rõ ai phụ trách.', l2: 'Có chốt đầu việc nhưng thiếu kiểm tra tải công việc.', l3: '100% đầu việc rõ Ai – Làm gì – Hạn và đã rà tải.' }
+        ];
+
+        var levelScores = {};
+        var levelNotes = {};
+        var currentLevelFilter = 'all';
+
+        window.setLevelFilter = function (f) {
+            currentLevelFilter = f;
+            var btns = document.querySelectorAll('.lvl-filter-btn');
+            btns.forEach(function (b) {
+                var active = b.id === 'lvl-filter-' + f;
+                b.classList.toggle('bg-[#236B38]', active);
+                b.classList.toggle('text-white', active);
+                b.classList.toggle('bg-slate-100', !active);
+                b.classList.toggle('text-slate-600', !active);
+            });
+            renderRubric();
+        };
+
+        window.selectCriterionLevel = function (id, lvl) {
+            levelScores[id] = lvl;
+            updateLevelSummary();
+            renderRubric();
+            if (typeof window.markChecklistDone === 'function') window.markChecklistDone('chk-task-level');
+        };
+
+        window.updateCriterionNote = function (id, val) {
+            levelNotes[id] = val;
+        };
+
+        function updateLevelSummary() {
+            var badge = document.getElementById('level-summary-badge');
+            if (!badge) return;
+            var keys = Object.keys(levelScores);
+            if (keys.length === 0) {
+                badge.textContent = 'Chưa chấm điểm';
+                return;
+            }
+            var sum = keys.reduce(function (acc, k) { return acc + levelScores[k]; }, 0);
+            var avg = (sum / keys.length).toFixed(1);
+            var label = avg >= 2.6 ? 'Level 3: Làm chủ' : (avg >= 1.7 ? 'Level 2: Theo khung' : 'Level 1: Tự phát');
+            badge.textContent = 'Điểm TB: ' + avg + '/3 • ' + label + ' (' + keys.length + '/8)';
+        }
+
+        function renderRubric() {
+            var container = document.getElementById('rubric-container');
+            if (!container) return;
+            container.innerHTML = rubricCriteria.map(function (c) {
+                var chosen = levelScores[c.id] || 0;
+                var note = (levelNotes[c.id] || '').replace(/"/g, '&quot;');
+                var cols = [
+                    { lvl: 1, label: 'Level 1: Tự phát', text: c.l1 },
+                    { lvl: 2, label: 'Level 2: Theo khung', text: c.l2 },
+                    { lvl: 3, label: 'Level 3: Làm chủ', text: c.l3 }
+                ].filter(function (item) {
+                    return currentLevelFilter === 'all' || String(item.lvl) === currentLevelFilter;
+                });
+
+                var gridClass = currentLevelFilter === 'all' ? 'grid sm:grid-cols-3 gap-2' : 'grid grid-cols-1 gap-2';
+                return (
+                    '<div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2.5">' +
+                        '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                            '<div class="text-sm font-bold text-slate-900">' + c.name + '</div>' +
+                            (chosen ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#FFF8EB] text-[#E69519] border border-[#F6DCA8]">Đã chọn: L' + chosen + '</span>' : '') +
+                        '</div>' +
+                        '<div class="' + gridClass + '">' +
+                            cols.map(function (item) {
+                                var isSelected = chosen === item.lvl;
+                                return (
+                                    '<button type="button" onclick="window.selectCriterionLevel(\'' + c.id + '\',' + item.lvl + ')" class="p-2.5 rounded-lg border text-left text-xs transition-all cursor-pointer ' +
+                                        (isSelected ? 'border-[#236B38] bg-[#F0F7F2] ring-1 ring-[#236B38]' : 'border-slate-200 bg-white hover:border-slate-300') + '">' +
+                                        '<div class="font-bold ' + (isSelected ? 'text-[#236B38]' : 'text-slate-700') + ' mb-0.5">' + item.label + '</div>' +
+                                        '<div class="text-slate-600 leading-snug">' + item.text + '</div>' +
+                                    '</button>'
+                                );
+                            }).join('') +
+                        '</div>' +
+                        '<p class="text-[11px] text-slate-500"><strong>Hướng dẫn quan sát:</strong> ' + c.hint + '</p>' +
+                        '<input type="text" value="' + note + '" oninput="window.updateCriterionNote(\'' + c.id + '\', this.value)" placeholder="Ghi nhận thực tế tại doanh nghiệp cho yếu tố này..." class="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs focus:outline-none focus:border-[#236B38]">' +
+                    '</div>'
+                );
+            }).join('');
+        }
+
+        window.saveLevelAssessment = function () {
+            try {
+                localStorage.setItem('gm_level_scores', JSON.stringify(levelScores));
+                localStorage.setItem('gm_level_notes', JSON.stringify(levelNotes));
+            } catch (e) {}
+            updateLevelSummary();
+            var badge = document.getElementById('level-summary-badge');
+            if (badge) {
+                var prev = badge.textContent;
+                badge.textContent = '✓ Đã lưu đánh giá tuần này!';
+                setTimeout(function () { badge.textContent = prev; }, 2000);
+            }
+        };
+
+        window.resetLevelAssessment = function () {
+            levelScores = {};
+            levelNotes = {};
+            try {
+                localStorage.removeItem('gm_level_scores');
+                localStorage.removeItem('gm_level_notes');
+            } catch (e) {}
+            updateLevelSummary();
+            renderRubric();
+        };
+
+        function loadLevelAssessment() {
+            try {
+                var s = localStorage.getItem('gm_level_scores');
+                var n = localStorage.getItem('gm_level_notes');
+                if (s) levelScores = JSON.parse(s);
+                if (n) levelNotes = JSON.parse(n);
+            } catch (e) {}
+            updateLevelSummary();
+        }
+
+        // 5. Hướng dẫn & Video tại chỗ cho từng Tab (1–5)
+        var inlineGuideData = {
+            1: { title: 'Hướng dẫn Chặng 1: Tổng quan & Vai trò', tip: 'Nắm rõ 3 đầu ra bắt buộc và phân vai giữa Chủ trì, Quản lý bộ phận và Người có thẩm quyền quyết định.' },
+            2: { title: 'Hướng dẫn Chặng 2: Chuẩn bị trước họp', tip: 'Tích chọn đủ 4 việc chuẩn bị; nhấn mạnh việc bôi đỏ/in đậm điểm tắc nghẽn trước 12h T2.' },
+            3: { title: 'Hướng dẫn Chặng 3: Điều phối 5 bước', tip: 'Bấm chọn từng bước từ 1 đến 5 để xem cách điều phối thực tế và đầu ra cần chốt.' },
+            4: { title: 'Hướng dẫn Chặng 4: Sau họp & Mẫu Sheet', tip: 'Bấm trực tiếp vào từng ô trên bảng mẫu để chỉnh sửa, thêm dòng hoặc sao chép dán vào Google Sheets.' },
+            5: { title: 'Hướng dẫn Chặng 5: Tự đánh giá 3 Level', tip: 'Chọn Level hiện tại cho 8 yếu tố và ghi nhận thực tế của doanh nghiệp để cải thiện cho tuần tới.' }
+        };
+
+        function toEmbedUrl(url) {
+            if (!url) return '';
+            var yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{6,})/);
+            if (yt) return 'https://www.youtube.com/embed/' + yt[1];
+            var gd = url.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/);
+            if (gd) return 'https://drive.google.com/file/d/' + gd[1] + '/preview';
+            return url;
+        }
+
+        function renderInlineGuide(tabNum, isOpen) {
+            var container = document.getElementById('inline-guide-' + tabNum);
+            if (!container) return;
+            var info = inlineGuideData[tabNum] || { title: 'Hướng dẫn Chặng ' + tabNum, tip: '' };
+            var savedLink = '';
+            try { savedLink = localStorage.getItem('gm_inline_video_' + tabNum) || ''; } catch (e) {}
+            var embed = toEmbedUrl(savedLink);
+            var bodyClass = isOpen ? 'block' : 'hidden';
+            var chevron = isOpen ? '▲' : '▼';
+
+            container.innerHTML =
+                '<div class="rounded-xl border border-[#C6E0CE] bg-[#F0F7F2]/60 overflow-hidden">' +
+                    '<button type="button" onclick="window.toggleInlineGuide(' + tabNum + ')" class="w-full px-4 py-2.5 flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-[#F0F7F2] transition-colors">' +
+                        '<span class="text-xs sm:text-sm font-bold text-[#236B38]">🎬 ' + info.title + '</span>' +
+                        '<span id="inline-guide-chev-' + tabNum + '" class="text-xs font-bold text-[#236B38]">' + chevron + '</span>' +
+                    '</button>' +
+                    '<div id="inline-guide-body-' + tabNum + '" class="' + bodyClass + ' px-4 pb-4 pt-2 border-t border-[#C6E0CE]/70 bg-white space-y-3 text-xs sm:text-sm">' +
+                        '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                            '<p class="text-slate-600 leading-relaxed flex-1 min-w-[200px]">' + info.tip + '</p>' +
+                            '<button type="button" onclick="window.startCursorDemo(' + tabNum + ')" class="shrink-0 px-3.5 py-2 rounded-xl bg-[#E69519] hover:bg-[#d18514] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm cursor-pointer transition-colors">' +
+                                '<span>▶</span> Hướng dẫn sử dụng' +
+                            '</button>' +
+                        '</div>' +
+                        '<div class="flex flex-col sm:flex-row gap-2">' +
+                            '<input id="inline-video-input-' + tabNum + '" type="url" value="' + savedLink.replace(/"/g, '&quot;') + '" placeholder="Hoặc dán link video YouTube / Google Drive quay sẵn cho chặng này..." class="flex-1 px-3 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-[#236B38]">' +
+                            '<button type="button" onclick="window.saveInlineVideo(' + tabNum + ')" class="px-3.5 py-2 rounded-lg bg-[#236B38] text-white text-xs font-semibold hover:bg-[#1B542C] cursor-pointer">Lưu video</button>' +
+                        '</div>' +
+                        (embed
+                            ? '<div class="aspect-video w-full rounded-lg overflow-hidden border border-slate-200 bg-slate-900"><iframe src="' + embed + '" class="w-full h-full" allowfullscreen></iframe></div>'
+                            : '<div class="px-3 py-2 rounded-lg bg-slate-50 border border-dashed border-slate-200 text-xs text-slate-400">Chưa gắn video quay sẵn cho chặng này. Bạn có thể bấm nút <strong>"Hướng dẫn sử dụng"</strong> ở trên để xem mô phỏng thao tác trực tiếp!</div>') +
+                    '</div>' +
+                '</div>';
+        }
+
+        window.toggleInlineGuide = function (tabNum) {
+            var body = document.getElementById('inline-guide-body-' + tabNum);
+            var chev = document.getElementById('inline-guide-chev-' + tabNum);
+            if (!body) return;
+            var isHidden = body.classList.contains('hidden');
+            body.classList.toggle('hidden', !isHidden);
+            if (chev) chev.textContent = isHidden ? '▲' : '▼';
+        };
+
+        // 5b. Kịch bản Demo có con trỏ chuột tự động (Animated Mouse Demo) cho từng Tab
+        var cursorDemoScripts = {
+            full: [
+                { selector: '#tab-btn-1', switchTo: 1, caption: 'Chặng 1 (Tổng quan): Nắm rõ mục đích họp là giải quyết công việc, không đọc báo cáo.', click: true },
+                { selector: '#tab-panel-1 .bg-\\[\\#F0F7F2\\]', switchTo: 1, caption: 'Bắt buộc chốt 3 đầu ra: Phương án gỡ nghẽn, việc tuần tới (Ai–Làm gì–Hạn) & lịch họp riêng.', click: false },
+                { selector: '#tab-btn-2', switchTo: 2, caption: 'Chặng 2 (Chuẩn bị trước họp): Hoàn thành 4 bước trước giờ họp.', click: true },
+                { selector: '#tab-panel-2 input[type="checkbox"]', switchTo: 2, caption: 'Bước chuẩn bị 1–2: Điền vào sheet "Họp tuần" trước 12h T2, bôi đỏ điểm tắc nghẽn & gắn link nguồn.', click: true },
+                { selector: '#tab-btn-3', switchTo: 3, caption: 'Chặng 3 (Trong cuộc họp): Điều phối theo 5 bước trên 1 màn hình chung.', click: true, action: function () { window.selectStep(2); } },
+                { selector: '#step-btn-3', switchTo: 3, caption: 'Gỡ điểm tắc nghẽn: Chọn Cách A (bàn sâu cuối buổi) hoặc Cách B (họp riêng trước kỳ sau).', click: true, action: function () { window.selectStep(3); } },
+                { selector: '#tab-btn-4', switchTo: 4, caption: 'Chặng 4 (Sau họp & Mẫu Sheet): Cập nhật tiến độ, họp riêng Cách B & kiểm tra giữa tuần.', click: true },
+                { selector: '#sheet-tbody tr:first-child td:nth-child(3)', switchTo: 4, caption: 'Bấm trực tiếp vào ô cột "Tuần mới" để điền đầu việc (➔ [Tên] Việc cần làm + Hạn).', click: true },
+                { selector: 'button[onclick="window.copyMeetingTable()"]', switchTo: 4, caption: 'Bấm "Lưu thiết kế" để lưu nháp hoặc "Sao chép bảng" để dán thẳng vào Google Sheets.', click: false },
+                { selector: '#tab-btn-5', switchTo: 5, caption: 'Chặng 5 (Tự đánh giá): Chọn Level 1–3 cho 8 yếu tố & ghi nhận thực tế để cải thiện mỗi tuần.', click: true }
+            ],
+            1: [
+                { selector: '#tab-panel-1 h2', caption: 'Mục đích: Họp điều hành giải quyết công việc, thời lượng 60–90 phút, vào thẳng file chung.', click: false },
+                { selector: '#tab-panel-1 .bg-\\[\\#F0F7F2\\]', caption: '3 đầu ra bắt buộc: Phương án gỡ nghẽn, việc tuần tới & lịch họp riêng cho việc bàn sâu.', click: false },
+                { selector: '#tab-panel-1 .bg-amber-50\\/70', caption: 'Đọc ví dụ thực tế để tránh biến cuộc họp thành buổi đọc lại báo cáo.', click: false },
+                { selector: '#tab-btn-2', switchTo: 2, caption: 'Nắm rõ vai trò xong, bấm sang Chặng 2 để chuẩn bị trước họp!', click: true }
+            ],
+            2: [
+                { selector: '#tab-panel-2 label:nth-of-type(1) input[type="checkbox"]', caption: '1. Cập nhật vào sheet "Họp tuần": ghi rõ người viết, bôi đỏ điểm tắc nghẽn & gắn link nguồn.', click: true },
+                { selector: '#tab-panel-2 label:nth-of-type(2)', caption: '2. Hạn chót: gửi trước 12h trưa T2 (hoặc trước giờ họp 2–4 tiếng) để cả nhóm đọc trước.', click: false },
+                { selector: '#tab-panel-2 label:nth-of-type(3)', caption: '3. Đọc trước & sàng lọc: việc đã xong (chữ đen) không đọc lại trong họp.', click: false },
+                { selector: '#tab-panel-2 label:nth-of-type(4)', caption: '4. Chủ trì mở sẵn file Google Sheets "Họp tuần" và đồng hồ đếm ngược lên màn hình chung.', click: true }
+            ],
+            3: [
+                { selector: '#tab-panel-3 h2', caption: 'Chặng 3 (Trong cuộc họp): Điều phối theo đúng trình tự 5 bước trên 1 màn hình chung (file "Họp tuần").', click: false },
+                { selector: '#step-btn-1', caption: 'BƯỚC 1 (6–10p) • Tổng quan: Bấm vào nút Bước 1 để xem hướng dẫn mở đầu cuộc họp.', click: true, action: function () { window.selectStep(1); } },
+                { selector: '#step-detail-content', caption: 'Bước 1 làm gì: Vào thẳng file đúng giờ, không đọc lại báo cáo. Chỉ lướt các điểm bất thường hoặc số liệu lệch kế hoạch để cả nhóm nắm bức tranh chung.', click: false },
+                { selector: '#step-btn-2', caption: 'BƯỚC 2 (25–35p) • Đi từng đầu việc: Bấm nút Bước 2 để chuyển sang rà soát chi tiết từng đơn vị.', click: true, action: function () { window.selectStep(2); } },
+                { selector: '#step-detail-content', caption: 'Bước 2 làm gì: (1) Bỏ qua việc đã xong, chỉ nêu điểm lệch + nguyên nhân; (2) Hỏi "Vướng ở đâu? Cần ai phối hợp?"; (3) Gỡ nhanh vướng nhỏ, gom điểm tắc nghẽn sang Bước 3.', click: false },
+                { selector: '#step-btn-3', caption: 'BƯỚC 3 (15–20p) • Gỡ điểm tắc nghẽn: Bấm nút Bước 3 để xử lý các vấn đề khó đã gom từ Bước 2.', click: true, action: function () { window.selectStep(3); } },
+                { selector: '#step-detail-content', caption: 'Bước 3 làm gì: Tách Dữ kiện (số liệu thực tế) khỏi Nhận định. Ngắt tranh luận đúng–sai bằng cách kéo về mục tiêu chung và ghi thẳng kết luận vào ô tuần.', click: false },
+                { selector: '#tab-panel-3 .grid.md\\:grid-cols-2 > div:nth-child(1)', caption: 'Trong Bước 3 • Cách A (Bàn sâu cuối buổi): Chọn khi ảnh hưởng nhiều bộ phận, ít điểm nghẽn và còn đủ giờ (tối đa 10p/vấn đề).', click: false },
+                { selector: '#tab-panel-3 .grid.md\\:grid-cols-2 > div:nth-child(2)', caption: 'Trong Bước 3 • Cách B (Họp riêng): Chọn khi chỉ liên quan 1–2 người hoặc thiếu số liệu. Bắt buộc chốt lịch họp riêng trước kỳ họp tuần sau.', click: false },
+                { selector: '#step-btn-4', caption: 'BƯỚC 4 (10–15p) • Chốt kế hoạch tuần tới: Bấm nút Bước 4 để chốt đầu việc cho tuần tiếp theo.', click: true, action: function () { window.selectStep(4); } },
+                { selector: '#step-detail-content', caption: 'Bước 4 làm gì: Mỗi thành viên tự ghi việc tuần tới vào cột tuần mới theo công thức: Ai – Làm gì – Khi nào xong. Chủ trì rà tải công việc thực tế trước khi chốt hạn.', click: false },
+                { selector: '#step-btn-5', caption: 'BƯỚC 5 (5–10p) • Tổng kết & Chốt sổ: Bấm nút Bước 5 để hoàn tất buổi họp.', click: true, action: function () { window.selectStep(5); } },
+                { selector: '#step-detail-content', caption: 'Bước 5 làm gì: Lướt lại 1 lượt các đầu việc vừa ghi trên màn hình chung, xác nhận đồng thuận giữa các bộ phận và kết thúc đúng giờ.', click: false }
+            ],
+            4: [
+                { selector: '#tab-panel-4 .grid.sm\\:grid-cols-3 > div:nth-child(1)', caption: 'Sau họp (1/3) • Tự theo dõi thực hiện: Biên bản và việc đã nằm sẵn trên file, quản lý chủ động bám tiến độ đơn vị mình.', click: false },
+                { selector: '#tab-panel-4 .grid.sm\\:grid-cols-3 > div:nth-child(2)', caption: 'Sau họp (2/3) • Họp riêng gỡ tắc nghẽn: Với việc chọn Cách B, họp với người liên quan trước kỳ sau và điền kết quả vào ô tuần.', click: false },
+                { selector: '#tab-panel-4 .grid.sm\\:grid-cols-3 > div:nth-child(3)', caption: 'Sau họp (3/3) • Kiểm tra giữa tuần: Rà nhanh các việc có hạn giữa tuần để gỡ sớm nếu vướng, tránh sát giờ họp mới báo trễ.', click: false },
+                { selector: '#sheet-template-table thead th:nth-child(1)', caption: 'Cột 1 • Đầu việc / Mảng: Ghi tên dự án hoặc mảng việc chính của bộ phận để theo dõi xuyên suốt nhiều tuần.', click: false },
+                { selector: '#sheet-template-table thead th:nth-child(2)', caption: 'Cột 2 • Mục tiêu hướng đến: Ghi kết quả hoặc chỉ số đích cần đạt (giúp nhóm luôn nhìn về mục tiêu chung khi bàn luận).', click: false },
+                { selector: '#sheet-template-table thead th:nth-child(3)', caption: 'Cột 3 • Tuần mới (Chèn bên trái): Mỗi tuần mới chèn thêm 1 cột ở bên trái để khi mở file luôn thấy thông tin mới nhất.', click: false },
+                { selector: '#sheet-tbody tr:first-child td:nth-child(3)', caption: 'Cách điền cột Tuần mới: Bấm trực tiếp vào ô để sửa theo mẫu "➔ [Tên người làm] Nội dung việc + Hạn hoàn thành".', click: true },
+                { selector: '#sheet-template-table thead th:nth-child(4)', caption: 'Cột 4 • Tuần trước (Đối chiếu): Giữ nguyên để đối chiếu tiến độ; điểm tắc nghẽn hoặc lệch kế hoạch phải bôi đỏ/in đậm.', click: false },
+                { selector: 'button[onclick="window.addCustomRow()"]', caption: 'Nút "+ Thêm dòng": Bấm để thêm dòng mới cho dự án hoặc đầu việc phát sinh của đội nhóm bạn.', click: false },
+                { selector: 'button[onclick="window.saveMeetingDesign()"]', caption: 'Nút "Lưu thiết kế": Lưu lại toàn bộ nội dung bảng mẫu bạn vừa chỉnh sửa trên trình duyệt.', click: false },
+                { selector: 'button[onclick="window.copyMeetingTable()"]', caption: 'Nút "Sao chép bảng": Sao chép toàn bộ cấu trúc bảng để dán thẳng vào Google Sheets sử dụng ngay.', click: false }
+            ],
+            4: [
+                { selector: '#tab-panel-4 .grid.sm\\:grid-cols-3', caption: 'Sau họp: tự theo dõi tiến độ, họp riêng các việc Cách B & kiểm tra giữa tuần.', click: false },
+                { selector: '#sheet-tbody tr:first-child td:nth-child(3)', caption: 'Bấm trực tiếp vào ô cột "Tuần mới" (bên trái) để gõ đầu việc tuần tới theo mẫu ➔ [Tên] Việc + Hạn.', click: true },
+                { selector: '#sheet-tbody tr:first-child td:nth-child(4)', caption: 'Cột "Tuần trước" dùng để đối chiếu; chữ đỏ/in đậm là điểm tắc nghẽn cần gỡ.', click: false },
+                { selector: 'button[onclick="window.addCustomRow()"]', caption: 'Bấm "+ Thêm dòng" để thêm mảng việc/dự án mới vào bảng mẫu.', click: false },
+                { selector: 'button[onclick="window.copyMeetingTable()"]', caption: 'Bấm "Lưu thiết kế" để lưu lại, hoặc "Sao chép bảng" để dán thẳng sang Google Sheets!', click: false }
+            ],
+            5: [
+                { selector: '#lvl-filter-1', caption: 'Bấm lọc riêng Level 1 / 2 / 3 để xem chi tiết tiêu chuẩn từng cấp độ.', click: true, action: function () { window.setLevelFilter('1'); } },
+                { selector: '#lvl-filter-all', caption: 'Chọn "Tất cả" để so sánh ngang cả 3 Level trên cùng một màn hình.', click: true, action: function () { window.setLevelFilter('all'); } },
+                { selector: '#rubric-container button', caption: 'Bấm chọn Level hiện tại của đội nhóm cho từng yếu tố trong 8 yếu tố.', click: true },
+                { selector: '#rubric-container input[type="text"]', caption: 'Điền ghi nhận thực tế của doanh nghiệp ngay bên dưới để chọn 1 điểm cải thiện tuần tới.', click: false },
+                { selector: 'button[onclick="window.saveLevelAssessment()"]', caption: 'Bấm "Lưu đánh giá tuần này" để lưu lại trên trình duyệt.', click: false }
+            ]
+        };
+
+        var demoTimer = null;
+        var activeDemoTab = 1;
+        var activeDemoIdx = 0;
+
+        function clearDemoPulse() {
+            var els = document.querySelectorAll('.demo-target-pulse');
+            for (var i = 0; i < els.length; i++) els[i].classList.remove('demo-target-pulse');
+        }
+
+        function spawnRipple(x, y) {
+            var r = document.createElement('div');
+            r.className = 'demo-ripple';
+            r.style.left = x + 'px';
+            r.style.top = y + 'px';
+            document.body.appendChild(r);
+            setTimeout(function () { if (r.parentNode) r.parentNode.removeChild(r); }, 800);
+        }
+
+        function playDemoFrame() {
+            var script = cursorDemoScripts[activeDemoTab] || [];
+            if (activeDemoIdx >= script.length) {
+                window.stopCursorDemo();
+                return;
+            }
+            var frame = script[activeDemoIdx];
+            var barStep = document.getElementById('demo-bar-step');
+            if (barStep) barStep.textContent = 'Bước ' + (activeDemoIdx + 1) + ' / ' + script.length;
+
+            if (frame.switchTo) window.switchTab(frame.switchTo);
+
+            setTimeout(function () {
+                clearDemoPulse();
+                var target = document.querySelector(frame.selector);
+                var cursor = document.getElementById('demo-cursor');
+                var caption = document.getElementById('demo-cursor-caption');
+                if (!cursor || !target) {
+                    demoTimer = setTimeout(function () { window.nextDemoFrame(); }, 1800);
+                    return;
+                }
+                target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                setTimeout(function () {
+                    var rect = target.getBoundingClientRect();
+                    var tx = Math.min(window.innerWidth - 60, Math.max(24, rect.left + rect.width * 0.35));
+                    var ty = Math.min(window.innerHeight - 90, Math.max(24, rect.top + rect.height * 0.5));
+                    cursor.style.left = tx + 'px';
+                    cursor.style.top = ty + 'px';
+                    if (caption) caption.textContent = frame.caption;
+                    target.classList.add('demo-target-pulse');
+
+                    setTimeout(function () {
+                        if (frame.click) spawnRipple(tx, ty);
+                        if (typeof frame.action === 'function') frame.action();
+                    }, 880);
+
+                    demoTimer = setTimeout(function () {
+                        window.nextDemoFrame();
+                    }, 3600);
+                }, 320);
+            }, 120);
+        }
+
+        window.startCursorDemo = function (tabNum) {
+            window.stopCursorDemo();
+            activeDemoTab = tabNum;
+            activeDemoIdx = 0;
+            window.switchTab(tabNum);
+            var cursor = document.getElementById('demo-cursor');
+            var bar = document.getElementById('demo-player-bar');
+            var title = document.getElementById('demo-bar-title');
+            if (cursor) cursor.classList.remove('hidden');
+            if (bar) bar.classList.remove('hidden');
+            if (title) title.textContent = 'Demo hướng dẫn Chặng ' + tabNum;
+            playDemoFrame();
+        };
+
+        window.startFullAppDemo = function () {
+            window.stopCursorDemo();
+            activeDemoTab = 'full';
+            activeDemoIdx = 0;
+            window.switchTab(1);
+            var cursor = document.getElementById('demo-cursor');
+            var bar = document.getElementById('demo-player-bar');
+            var title = document.getElementById('demo-bar-title');
+            if (cursor) cursor.classList.remove('hidden');
+            if (bar) bar.classList.remove('hidden');
+            if (title) title.textContent = 'Video hướng dẫn toàn bộ ứng dụng';
+            playDemoFrame();
+        };
+
+        window.nextDemoFrame = function () {
+            if (demoTimer) { clearTimeout(demoTimer); demoTimer = null; }
+            activeDemoIdx++;
+            playDemoFrame();
+        };
+
+        window.stopCursorDemo = function () {
+            if (demoTimer) { clearTimeout(demoTimer); demoTimer = null; }
+            clearDemoPulse();
+            var cursor = document.getElementById('demo-cursor');
+            var bar = document.getElementById('demo-player-bar');
+            if (cursor) cursor.classList.add('hidden');
+            if (bar) bar.classList.add('hidden');
+        };
+
+        window.saveInlineVideo = function (tabNum) {
+            var input = document.getElementById('inline-video-input-' + tabNum);
+            if (!input) return;
+            try { localStorage.setItem('gm_inline_video_' + tabNum, input.value.trim()); } catch (e) {}
+            renderInlineGuide(tabNum, true);
+        };
+
+        // 6. Interactive Product Tour + Tooltip Mũi tên + Interactive Walkthrough
+        var tourSteps = [
+            {
+                tab: 1,
+                targetId: 'tour-nav-bar',
+                title: '1. Thanh điều hướng 5 chặng',
+                desc: 'Toàn bộ quy trình họp tuần được chia thành 5 chặng tuần tự: Tổng quan, Chuẩn bị, Điều phối 5 bước, Mẫu Sheet và Tự đánh giá 3 Level.',
+                interactive: false
+            },
+            {
+                tab: 1,
+                targetId: 'inline-guide-1',
+                title: '2. Hướng dẫn & Video từng phần',
+                desc: 'Ở mỗi chặng, bạn có thể bấm mở khung này để xem hướng dẫn sử dụng hoặc video của riêng phần đó ngay bên trên nội dung.',
+                interactive: false
+            },
+            {
+                tab: 2,
+                targetId: 'step3-heading',
+                title: '3. Checklist chuẩn bị trước họp',
+                desc: 'Tích chọn 4 việc cần làm trước giờ họp (điền thông tin trước 12h T2, bôi đỏ điểm tắc nghẽn, gắn link nguồn) để buổi họp không mất thời gian đọc báo cáo.',
+                interactive: false
+            },
+            {
+                tab: 5,
+                targetId: 'lvl-filter-all',
+                title: '6. Tự đánh giá 3 Level mỗi tuần',
+                desc: 'Họp xong, hãy vào đây lọc xem riêng từng Level, tự chấm điểm 8 yếu tố và ghi nhận hiện trạng thực tế để chọn 1 điểm cần nâng cấp cho buổi họp tuần tới.',
+                interactive: false
+            }
+        ];
+
+        var currentTourIdx = 0;
+
+        function clearTourHighlights() {
+            var highlighted = document.querySelectorAll('.tour-highlight');
+            for (var i = 0; i < highlighted.length; i++) {
+                highlighted[i].classList.remove('tour-highlight');
+            }
+        }
+
+        function positionTourTooltip(targetEl) {
+            var tooltip = document.getElementById('tour-tooltip');
+            var arrow = document.getElementById('tour-arrow');
+            if (!tooltip || !targetEl) return;
+
+            // Khôi phục kích thước chuẩn
+            tooltip.style.width = '90vw';
+            tooltip.style.maxWidth = '310px';
+
+            var rect = targetEl.getBoundingClientRect();
+            var ttRect = tooltip.getBoundingClientRect();
+            var gap = 18;
+            var margin = 12;
+            var spaceBelow = window.innerHeight - rect.bottom;
+            var spaceAbove = rect.top;
+            var placeAbove = false;
+            var hideArrow = false;
+            var top;
+
+            if (spaceBelow >= ttRect.height + gap + margin) {
+                // Đủ chỗ bên dưới
+                top = rect.bottom + gap;
+                placeAbove = false;
+            } else if (spaceAbove >= ttRect.height + gap + margin) {
+                // Đủ chỗ bên trên
+                top = rect.top - ttRect.height - gap;
+                placeAbove = true;
+            } else {
+                // Phần tử quá cao (như bảng lớn): đặt gọn ở dưới cùng màn hình, ẩn mũi tên
+                top = Math.max(margin, window.innerHeight - ttRect.height - margin);
+                hideArrow = true;
+            }
+
+            // Căn giữa theo chiều ngang so với phần tử, kẹp trong viewport
+            var left = rect.left + (rect.width / 2) - (ttRect.width / 2);
+            if (left < margin) left = margin;
+            if (left + ttRect.width > window.innerWidth - margin) {
+                left = window.innerWidth - ttRect.width - margin;
+            }
+
+            tooltip.style.top = top + 'px';
+            tooltip.style.left = left + 'px';
+
+            if (arrow) {
+                if (hideArrow) {
+                    arrow.style.display = 'none';
+                } else {
+                    arrow.style.display = 'block';
+                    arrow.className = 'tour-arrow ' + (placeAbove ? 'tour-arrow-bottom' : 'tour-arrow-top');
+                    var arrowLeft = (rect.left + rect.width / 2) - left - 7;
+                    arrowLeft = Math.max(18, Math.min(ttRect.width - 28, arrowLeft));
+                    arrow.style.left = arrowLeft + 'px';
+                    arrow.style.marginLeft = '0';
+                }
+            }
+        }
+
+        function renderTourStep() {
+            var step = tourSteps[currentTourIdx];
+            if (!step) return;
+            clearTourHighlights();
+
+            window.switchTab(step.tab);
+
+            setTimeout(function () {
+                var target = document.getElementById(step.targetId);
+                if (target) {
+                    target.classList.add('tour-highlight');
+                    target.scrollIntoView({ behavior: 'auto', block: 'center' });
+                }
+
+                var badge = document.getElementById('tour-step-badge');
+                var title = document.getElementById('tour-title');
+                var desc = document.getElementById('tour-desc');
+                var prevBtn = document.getElementById('tour-prev-btn');
+                var nextBtn = document.getElementById('tour-next-btn');
+                var dots = document.getElementById('tour-dots');
+                var hint = document.getElementById('tour-interactive-hint');
+
+                if (badge) badge.textContent = 'Bước ' + (currentTourIdx + 1) + ' / ' + tourSteps.length;
+                if (title) title.textContent = step.title;
+                if (desc) desc.textContent = step.desc;
+                if (prevBtn) prevBtn.classList.toggle('invisible', currentTourIdx === 0);
+                if (hint) hint.classList.toggle('hidden', !step.interactive);
+                if (nextBtn) {
+                    nextBtn.textContent = (currentTourIdx === tourSteps.length - 1) ? 'Hoàn tất ✓' : 'Tiếp theo →';
+                    nextBtn.disabled = !!step.interactive;
+                    nextBtn.classList.toggle('opacity-50', !!step.interactive);
+                    nextBtn.classList.toggle('cursor-not-allowed', !!step.interactive);
+                }
+                if (dots) {
+                    dots.innerHTML = tourSteps.map(function (_, idx) {
+                        return '<span class="w-1.5 h-1.5 rounded-full ' + (idx === currentTourIdx ? 'bg-[#236B38] w-3' : 'bg-slate-300') + ' transition-all"></span>';
+                    }).join('');
+                }
+
+                setTimeout(function () {
+                    if (target) positionTourTooltip(target);
+                }, 40);
+            }, 60);
+        }
+
+        function repositionActiveTour() {
+            var tooltip = document.getElementById('tour-tooltip');
+            if (!tooltip || tooltip.classList.contains('hidden')) return;
+            var step = tourSteps[currentTourIdx];
+            if (!step) return;
+            var target = document.getElementById(step.targetId);
+            if (target) positionTourTooltip(target);
+        }
+
+        window.addEventListener('resize', repositionActiveTour);
+        window.addEventListener('scroll', repositionActiveTour, true);
+
+        window.notifyTourAction = function (actionName) {
+            var tooltip = document.getElementById('tour-tooltip');
+            if (!tooltip || tooltip.classList.contains('hidden')) return;
+            var step = tourSteps[currentTourIdx];
+            if (step && step.interactive && step.waitAction === actionName) {
+                setTimeout(function () { window.nextTourStep(); }, 350);
+            }
+        };
+
+        window.startSpotlightTour = function () {
+            currentTourIdx = 0;
+            var backdrop = document.getElementById('tour-backdrop');
+            var tooltip = document.getElementById('tour-tooltip');
+            if (backdrop) backdrop.classList.remove('hidden');
+            if (tooltip) tooltip.classList.remove('hidden');
+            renderTourStep();
+        };
+
+        window.nextTourStep = function () {
+            if (currentTourIdx < tourSteps.length - 1) {
+                currentTourIdx++;
+                renderTourStep();
+            } else {
+                window.endSpotlightTour(true);
+            }
+        };
+
+        window.prevTourStep = function () {
+            if (currentTourIdx > 0) {
+                currentTourIdx--;
+                renderTourStep();
+            }
+        };
+
+        window.endSpotlightTour = function (markSeen) {
+            clearTourHighlights();
+            var backdrop = document.getElementById('tour-backdrop');
+            var tooltip = document.getElementById('tour-tooltip');
+            if (backdrop) backdrop.classList.add('hidden');
+            if (tooltip) tooltip.classList.add('hidden');
+            if (markSeen) {
+                try { localStorage.setItem('gm_tour_seen', '1'); } catch (e) {}
+            }
+        };
+
+        // 7. Checklist Họp Nhanh (Drawer)
+        window.toggleQuickChecklist = function () {
+            var backdrop = document.getElementById('quick-checklist-backdrop');
+            var drawer = document.getElementById('quick-checklist-drawer');
+            if (!backdrop || !drawer) return;
+            var isOpen = !drawer.classList.contains('translate-x-full');
+            if (isOpen) {
+                drawer.classList.add('translate-x-full');
+                backdrop.classList.add('hidden');
+            } else {
+                backdrop.classList.remove('hidden');
+                drawer.classList.remove('translate-x-full');
+            }
+        };
+
+        window.syncChecklistProgress = function () {
+            var done = 0;
+            var state = {};
+            for (var i = 1; i <= 9; i++) {
+                var chk = document.getElementById('chk-m-' + i);
+                if (chk) {
+                    state['chk-m-' + i] = chk.checked;
+                    if (chk.checked) done++;
+                }
+            }
+            var progress = document.getElementById('onb-checklist-progress');
+            var badge = document.getElementById('header-checklist-badge');
+            if (progress) progress.textContent = 'Hoàn thành ' + done + ' / 9';
+            if (badge) badge.textContent = done + '/9';
+            try { localStorage.setItem('gm_meeting_checklist', JSON.stringify(state)); } catch (e) {}
+        };
+
+        window.resetMeetingChecklist = function () {
+            for (var i = 1; i <= 9; i++) {
+                var chk = document.getElementById('chk-m-' + i);
+                if (chk) chk.checked = false;
+            }
+            window.syncChecklistProgress();
+        };
+
+        function loadOnboardingChecklist() {
+            try {
+                var raw = localStorage.getItem('gm_meeting_checklist');
+                if (raw) {
+                    var state = JSON.parse(raw);
+                    for (var i = 1; i <= 9; i++) {
+                        var chk = document.getElementById('chk-m-' + i);
+                        if (chk && state['chk-m-' + i]) chk.checked = true;
+                    }
+                }
+            } catch (e) {}
+            window.syncChecklistProgress();
+        }
+
+        // 8. Trợ lý AI Guide (theo đúng AI GUIDE SCRIPT — GrowMind)
+        var aiGuideReplies = {
+            truoc: '<strong>Trước cuộc họp (Chuẩn bị — Chặng 2):</strong><br>• Chốt <strong>1 mục tiêu chính</strong> (cập nhật, gỡ vướng, ra quyết định hoặc lập kế hoạch).<br>• Bật đồng hồ đếm giờ &amp; mở sẵn file/trang ghi chép chung.<br>• Không cần soạn tài liệu phức tạp nếu thực tế chưa có.<br>• <em>Gợi ý:</em> Tích chọn đủ 4 việc trong Chặng 2 trước khi vào họp.',
+            trong: '<strong>Trong cuộc họp (Thực hành &amp; Giữ nhịp — Chặng 3):</strong><br>• Bám đúng khung giờ &amp; agenda; việc phát sinh ngoài khung ghi nhận để xử lý sau.<br>• Không đọc lại báo cáo từ đầu; ưu tiên điểm lệch/vướng mắc &amp; tự ghi task note theo vai trò.<br>• Khi có tranh luận: tách <strong>dữ kiện</strong> khỏi <strong>nhận định</strong> và đưa về mục tiêu chung.',
+            sau: '<strong>Sau cuộc họp (Chốt việc &amp; Lưu phiên — Chặng 4):</strong><br>• Rà đủ <strong>Ai – Làm gì – Khi nào xong</strong> trước khi kết thúc.<br>• Bấm <strong>"Lưu thiết kế"</strong> để lưu snapshot buổi họp, dùng để đối chiếu nhịp cải tiến giữa các tuần.',
+            form: '<strong>Cách điền Form quan sát 3 Khối:</strong><br>• <strong>Khối 1 – Bối cảnh:</strong> Loại họp, giờ hẹn vs. thực tế, số lượng người dự (<em>không ghi họ tên</em>), mục tiêu cốt lõi.<br>• <strong>Khối 2 – 8 tiêu chí:</strong> Chọn <strong>Đạt / Chưa đạt / N/A</strong> kèm bằng chứng thấy/nghe được. Nếu chọn <strong>N/A</strong>, bắt buộc ghi lý do ngắn gọn.<br>• <strong>Khối 3 – Tổng hợp:</strong> Chọn 3–5 điểm nghẽn chính, điểm sáng có bằng chứng, hành động <strong>Làm gì – Ai làm – Từ khi nào</strong>; đánh dấu <code>*</code> tối đa 1–2 việc ưu tiên làm trước.',
+            level: '<strong>Khung 3 Level tham khảo (Chặng 5):</strong><br>Chỉ dùng để <strong>tham khảo &amp; đối chiếu</strong>, không phải điểm thi hay xếp loại cá nhân.<br>• <strong>Level 1 (Tự phát):</strong> Chưa có khung rõ; dễ trôi thông tin, quá giờ.<br>• <strong>Level 2 (Theo khung):</strong> Đủ bước nhưng chưa nhịp nhàng; còn nhắc nhiều.<br>• <strong>Level 3 (Làm chủ):</strong> Điều phối &amp; chốt việc trôi chảy, có dữ kiện.<br>• <em>Nếu phân vân giữa 2 mức:</em> chọn mức thấp hơn làm mốc an toàn, đưa phần vướng vào <strong>"Điểm có thể cải tiến thêm"</strong> và ghi <strong>"Lựa chọn &amp; phản hồi sau trao đổi"</strong>.'
+        };
+
+        window.toggleAiGuide = function () {
+            var panel = document.getElementById('ai-guide-panel');
+            if (panel) panel.classList.toggle('hidden');
+        };
+
+        function appendAiMessage(html, isUser) {
+            var box = document.getElementById('ai-guide-messages');
+            if (!box) return;
+            var div = document.createElement('div');
+            div.className = isUser
+                ? 'ml-auto max-w-[85%] p-2.5 rounded-xl bg-[#236B38] text-white leading-relaxed'
+                : 'p-3 rounded-xl bg-white border border-slate-200 text-slate-700 leading-relaxed shadow-sm';
+            div.innerHTML = html;
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function buildAiReply(raw) {
+            var q = (raw || '').toLowerCase();
+            // Guardrail: nhắc ẩn danh nếu dán ghi chú có tên cá nhân
+            if (/(anh |chị |em |bạn |tên là |nguyễn |trần |lê |phạm )/.test(q) && q.length > 35) {
+                return '<strong>Lưu ý ẩn danh:</strong> Vui lòng thay họ tên cá nhân bằng <strong>vai trò hoặc nhóm/quản lý</strong> trước khi tổng hợp. Sau đó chọn tối đa <strong>1–2 điểm có thể cải tiến thêm</strong> ưu tiên làm ngay.';
+            }
+            if (q.indexOf('trước') !== -1 || q.indexOf('chuẩn bị') !== -1 || q.indexOf('timer') !== -1) return aiGuideReplies.truoc;
+            if (q.indexOf('trong') !== -1 || q.indexOf('agenda') !== -1 || q.indexOf('tranh luận') !== -1 || q.indexOf('điều phối') !== -1) return aiGuideReplies.trong;
+            if (q.indexOf('sau') !== -1 || q.indexOf('lưu') !== -1 || q.indexOf('chốt') !== -1 || q.indexOf('sheet') !== -1) return aiGuideReplies.sau;
+            if (q.indexOf('n/a') !== -1 || q.indexOf('khối') !== -1 || q.indexOf('form') !== -1 || q.indexOf('quan sát') !== -1) return aiGuideReplies.form;
+            if (q.indexOf('level') !== -1 || q.indexOf('mức') !== -1 || q.indexOf('phân vân') !== -1 || q.indexOf('chấm') !== -1) return aiGuideReplies.level;
+            return 'Phiên bản hiện tại chưa có tính năng riêng cho câu hỏi này. Bạn có thể tham khảo khu vực gần nhất: <strong>Chặng 2</strong> (Chuẩn bị), <strong>Chặng 3</strong> (Điều phối 5 bước), <strong>Chặng 4</strong> (Mẫu Sheet &amp; Lưu phiên) hoặc <strong>Chặng 5</strong> (Tự đánh giá 3 Level).';
+        }
+
+        window.askAiGuideQuick = function (topic) {
+            var labels = { truoc: 'Hướng dẫn Trước họp', trong: 'Hướng dẫn Trong họp', sau: 'Hướng dẫn Sau họp', form: 'Cách điền Form 3 Khối', level: 'Cách chọn 3 Level' };
+            appendAiMessage(labels[topic] || topic, true);
+            setTimeout(function () {
+                appendAiMessage(aiGuideReplies[topic] || buildAiReply(topic), false);
+            }, 180);
+        };
+
+        window.handleAiGuideSubmit = function (e) {
+            e.preventDefault();
+            var input = document.getElementById('ai-guide-input');
+            if (!input) return;
+            var text = input.value.trim();
+            if (!text) return;
+            appendAiMessage(text.replace(/</g, '&lt;').replace(/>/g, '&gt;'), true);
+            input.value = '';
+            setTimeout(function () {
+                appendAiMessage(buildAiReply(text), false);
+            }, 220);
+        };
+
+        // Khởi tạo toàn bộ ứng dụng
+        for (var t = 1; t <= 5; t++) {
+            renderInlineGuide(t, false);
+        }
+        window.selectStep(1);
+        loadLevelAssessment();
+        renderRubric();
+        loadMeetingDesign();
+        loadOnboardingChecklist();
+
+        // Tự động khởi chạy Onboarding Product Tour ngay khi mở app
+        var tourSeen = false;
+        try { tourSeen = localStorage.getItem('gm_tour_seen') === '1'; } catch (e) {}
+        if (!tourSeen) {
+            setTimeout(function () {
+                window.startSpotlightTour();
+            }, 350);
+        }
+    })();
+    </script>
+</body>
+</html>
