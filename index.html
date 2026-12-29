@@ -375,6 +375,17 @@
 
                 <div id="rubric-container" class="space-y-3"></div>
 
+                <!-- Khối gửi kết quả về Google Sheets -->
+                <div class="p-4 rounded-xl bg-[#F0F7F2]/60 border border-[#C6E0CE] space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                        <input id="submit-team-name" type="text" placeholder="Nhập Tên nhóm / Bộ phận / Vai trò (không cần ghi họ tên)..." class="flex-1 px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs focus:outline-none focus:border-[#236B38]">
+                        <button type="button" id="btn-submit-gsheet" onclick="window.submitToGoogleSheets()" class="px-4 py-2 rounded-lg bg-[#E69519] hover:bg-[#d18514] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm cursor-pointer transition-colors">
+                            <span>📤</span> Gửi kết quả về Google Sheets
+                        </button>
+                    </div>
+                    <div id="gsheet-status" class="hidden text-xs font-semibold px-3 py-2 rounded-lg"></div>
+                </div>
+
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
                     <button type="button" onclick="window.resetLevelAssessment()" class="px-3.5 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">Đặt lại tuần mới</button>
                     <button type="button" onclick="window.saveLevelAssessment()" class="px-4 py-2 rounded-lg bg-[#236B38] text-white text-xs font-semibold hover:bg-[#1B542C] cursor-pointer">Lưu đánh giá tuần này</button>
@@ -411,7 +422,6 @@
         </div>
     </div>
 
-    <!-- Onboarding Checklist nổi ở góc màn hình -->
     <!-- Đã chuyển thành bảng trượt Checklist họp nhanh (Quick Meeting Checklist Drawer) -->
     <div id="quick-checklist-backdrop" onclick="window.toggleQuickChecklist()" class="hidden fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-[1px] transition-opacity"></div>
     <aside id="quick-checklist-drawer" class="fixed top-0 right-0 z-[55] h-full w-full max-w-sm bg-white shadow-2xl border-l border-slate-200 flex flex-col transform translate-x-full transition-transform duration-250 ease-out">
@@ -550,6 +560,11 @@
 
     <script>
     (function () {
+        // ============================================================
+        // CẤU HÌNH GOOGLE SHEETS: Dán link Web App Apps Script vào đây
+        // ============================================================
+        var GOOGLE_SCRIPT_URL = '';
+
         // 1. Chuyển Tab
         window.switchTab = function (tabNum) {
             for (var i = 1; i <= 5; i++) {
@@ -820,6 +835,75 @@
             updateLevelSummary();
         }
 
+        // Gửi dữ liệu về Google Sheets
+        window.submitToGoogleSheets = function () {
+            var statusEl = document.getElementById('gsheet-status');
+            var btn = document.getElementById('btn-submit-gsheet');
+            var teamInput = document.getElementById('submit-team-name');
+            function showStatus(msg, isErr) {
+                if (!statusEl) return;
+                statusEl.textContent = msg;
+                statusEl.className = 'text-xs font-semibold px-3 py-2 rounded-lg ' +
+                    (isErr ? 'bg-red-50 border border-red-200 text-red-700' : 'bg-[#F0F7F2] border border-[#C6E0CE] text-[#236B38]');
+                statusEl.classList.remove('hidden');
+            }
+
+            if (!GOOGLE_SCRIPT_URL) {
+                showStatus('Chưa dán đường link Google Apps Script (biến GOOGLE_SCRIPT_URL trong index.html). Vui lòng xem file google_apps_script_setup.md.', true);
+                return;
+            }
+
+            var keys = Object.keys(levelScores);
+            if (keys.length === 0) {
+                showStatus('Bạn hãy chấm ít nhất 1 yếu tố Level trước khi gửi nhé!', true);
+                return;
+            }
+
+            var sum = keys.reduce(function (acc, k) { return acc + levelScores[k]; }, 0);
+            var avg = (sum / keys.length).toFixed(1);
+            var label = avg >= 2.6 ? 'Level 3: Làm chủ' : (avg >= 1.7 ? 'Level 2: Theo khung' : 'Level 1: Tự phát');
+
+            var tbody = document.getElementById('sheet-tbody');
+            var sheetPreview = '';
+            if (tbody) {
+                var rows = tbody.querySelectorAll('tr');
+                var arr = [];
+                for (var r = 0; r < rows.length; r++) {
+                    var cells = rows[r].querySelectorAll('td');
+                    var line = [];
+                    for (var c = 0; c < cells.length; c++) line.push(cells[c].innerText.trim());
+                    arr.push(line.join(' | '));
+                }
+                sheetPreview = arr.join(' \n ');
+            }
+
+            var payload = {
+                teamName: teamInput && teamInput.value.trim() ? teamInput.value.trim() : 'Ẩn danh',
+                avgScore: avg,
+                levelLabel: label,
+                scores: levelScores,
+                notes: levelNotes,
+                sheetPreview: sheetPreview
+            };
+
+            if (btn) { btn.disabled = true; btn.classList.add('opacity-60'); }
+            showStatus('Đang gửi kết quả về Google Sheets...', false);
+
+            fetch(GOOGLE_SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(payload)
+            }).then(function () {
+                window.saveLevelAssessment();
+                showStatus('✓ Đã gửi kết quả thành công! Quản lý/giảng viên có thể xem ngay trên Google Sheets.', false);
+            }).catch(function () {
+                showStatus('Không thể gửi dữ liệu. Vui lòng kiểm tra kết nối mạng hoặc đường link Apps Script.', true);
+            }).finally(function () {
+                if (btn) { btn.disabled = false; btn.classList.remove('opacity-60'); }
+            });
+        };
+
         // 5. Hướng dẫn & Video tại chỗ cho từng Tab (1–5)
         var inlineGuideData = {
             1: { title: 'Hướng dẫn Chặng 1: Tổng quan & Vai trò', tip: 'Nắm rõ 3 đầu ra bắt buộc và phân vai giữa Chủ trì, Quản lý bộ phận và Người có thẩm quyền quyết định.' },
@@ -935,19 +1019,12 @@
                 { selector: 'button[onclick="window.saveMeetingDesign()"]', caption: 'Nút "Lưu thiết kế": Lưu lại toàn bộ nội dung bảng mẫu bạn vừa chỉnh sửa trên trình duyệt.', click: false },
                 { selector: 'button[onclick="window.copyMeetingTable()"]', caption: 'Nút "Sao chép bảng": Sao chép toàn bộ cấu trúc bảng để dán thẳng vào Google Sheets sử dụng ngay.', click: false }
             ],
-            4: [
-                { selector: '#tab-panel-4 .grid.sm\\:grid-cols-3', caption: 'Sau họp: tự theo dõi tiến độ, họp riêng các việc Cách B & kiểm tra giữa tuần.', click: false },
-                { selector: '#sheet-tbody tr:first-child td:nth-child(3)', caption: 'Bấm trực tiếp vào ô cột "Tuần mới" (bên trái) để gõ đầu việc tuần tới theo mẫu ➔ [Tên] Việc + Hạn.', click: true },
-                { selector: '#sheet-tbody tr:first-child td:nth-child(4)', caption: 'Cột "Tuần trước" dùng để đối chiếu; chữ đỏ/in đậm là điểm tắc nghẽn cần gỡ.', click: false },
-                { selector: 'button[onclick="window.addCustomRow()"]', caption: 'Bấm "+ Thêm dòng" để thêm mảng việc/dự án mới vào bảng mẫu.', click: false },
-                { selector: 'button[onclick="window.copyMeetingTable()"]', caption: 'Bấm "Lưu thiết kế" để lưu lại, hoặc "Sao chép bảng" để dán thẳng sang Google Sheets!', click: false }
-            ],
             5: [
                 { selector: '#lvl-filter-1', caption: 'Bấm lọc riêng Level 1 / 2 / 3 để xem chi tiết tiêu chuẩn từng cấp độ.', click: true, action: function () { window.setLevelFilter('1'); } },
                 { selector: '#lvl-filter-all', caption: 'Chọn "Tất cả" để so sánh ngang cả 3 Level trên cùng một màn hình.', click: true, action: function () { window.setLevelFilter('all'); } },
                 { selector: '#rubric-container button', caption: 'Bấm chọn Level hiện tại của đội nhóm cho từng yếu tố trong 8 yếu tố.', click: true },
                 { selector: '#rubric-container input[type="text"]', caption: 'Điền ghi nhận thực tế của doanh nghiệp ngay bên dưới để chọn 1 điểm cải thiện tuần tới.', click: false },
-                { selector: 'button[onclick="window.saveLevelAssessment()"]', caption: 'Bấm "Lưu đánh giá tuần này" để lưu lại trên trình duyệt.', click: false }
+                { selector: 'button[onclick="window.submitToGoogleSheets()"]', caption: 'Nhập Tên nhóm/Vai trò rồi bấm "Gửi kết quả về Google Sheets" để lưu báo cáo.', click: false }
             ]
         };
 
@@ -1062,7 +1139,7 @@
             renderInlineGuide(tabNum, true);
         };
 
-        // 6. Interactive Product Tour + Tooltip Mũi tên + Interactive Walkthrough
+        // 6. Interactive Product Tour + Tooltip Mũi tên
         var tourSteps = [
             {
                 tab: 1,
@@ -1088,8 +1165,8 @@
             {
                 tab: 5,
                 targetId: 'lvl-filter-all',
-                title: '6. Tự đánh giá 3 Level mỗi tuần',
-                desc: 'Họp xong, hãy vào đây lọc xem riêng từng Level, tự chấm điểm 8 yếu tố và ghi nhận hiện trạng thực tế để chọn 1 điểm cần nâng cấp cho buổi họp tuần tới.',
+                title: '4. Tự đánh giá 3 Level mỗi tuần',
+                desc: 'Họp xong, hãy vào đây lọc xem riêng từng Level, tự chấm điểm 8 yếu tố, ghi nhận thực tế và bấm gửi kết quả về Google Sheets.',
                 interactive: false
             }
         ];
@@ -1108,7 +1185,6 @@
             var arrow = document.getElementById('tour-arrow');
             if (!tooltip || !targetEl) return;
 
-            // Khôi phục kích thước chuẩn
             tooltip.style.width = '90vw';
             tooltip.style.maxWidth = '310px';
 
@@ -1123,20 +1199,16 @@
             var top;
 
             if (spaceBelow >= ttRect.height + gap + margin) {
-                // Đủ chỗ bên dưới
                 top = rect.bottom + gap;
                 placeAbove = false;
             } else if (spaceAbove >= ttRect.height + gap + margin) {
-                // Đủ chỗ bên trên
                 top = rect.top - ttRect.height - gap;
                 placeAbove = true;
             } else {
-                // Phần tử quá cao (như bảng lớn): đặt gọn ở dưới cùng màn hình, ẩn mũi tên
                 top = Math.max(margin, window.innerHeight - ttRect.height - margin);
                 hideArrow = true;
             }
 
-            // Căn giữa theo chiều ngang so với phần tử, kẹp trong viewport
             var left = rect.left + (rect.width / 2) - (ttRect.width / 2);
             if (left < margin) left = margin;
             if (left + ttRect.width > window.innerWidth - margin) {
@@ -1344,7 +1416,6 @@
 
         function buildAiReply(raw) {
             var q = (raw || '').toLowerCase();
-            // Guardrail: nhắc ẩn danh nếu dán ghi chú có tên cá nhân
             if (/(anh |chị |em |bạn |tên là |nguyễn |trần |lê |phạm )/.test(q) && q.length > 35) {
                 return '<strong>Lưu ý ẩn danh:</strong> Vui lòng thay họ tên cá nhân bằng <strong>vai trò hoặc nhóm/quản lý</strong> trước khi tổng hợp. Sau đó chọn tối đa <strong>1–2 điểm có thể cải tiến thêm</strong> ưu tiên làm ngay.';
             }
@@ -1387,7 +1458,6 @@
         loadMeetingDesign();
         loadOnboardingChecklist();
 
-        // Tự động khởi chạy Onboarding Product Tour ngay khi mở app
         var tourSeen = false;
         try { tourSeen = localStorage.getItem('gm_tour_seen') === '1'; } catch (e) {}
         if (!tourSeen) {
